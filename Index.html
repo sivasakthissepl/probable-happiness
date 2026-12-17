@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STR ERP — Tasks Assistant (New Trial)</title>
+  <title>STR ERP — Tasks Assistant</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -34,23 +34,29 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+          <i data-lucide="clipboard-check" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 id="app-title" class="text-sm sm:text-lg font-bold leading-tight truncate">STR ERP — Tasks Assistant</h1>
-          <p id="active-ws-label" class="text-xs text-white/80 truncate">Oxygen • New Architecture Trial</p>
+          <h1 class="text-sm sm:text-lg font-bold leading-tight truncate">STR ERP — Tasks Assistant</h1>
+          <p id="header-sub" class="text-xs text-white/80 truncate">Oxygen • sivasakthi.ssepl@gmail.com</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <select id="ws-select" aria-label="Workspace" class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white text-xs font-semibold border border-white/25 focus:outline-none">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <select id="ws-select" aria-label="Workspace" class="px-2 py-1.5 rounded-lg bg-white/15 text-white text-xs font-semibold border border-white/25 focus:outline-none">
           <option value="ws_oxygen" class="text-slate-900">Oxygen</option>
           <option value="ws_siva_sakthi" class="text-slate-900">Siva Sakthi PL</option>
           <option value="ws_str" class="text-slate-900">STR</option>
         </select>
+
+        <button id="btn-sync-now" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20 transition">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
+          <span id="sync-status-text">Sync Now</span>
+        </button>
+
         <button id="btn-test-alert" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20 flex items-center gap-1">
           <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Test Alert</span>
+          <span class="hidden sm:inline">Alert</span>
         </button>
       </div>
     </div>
@@ -73,6 +79,10 @@
         <button data-tab="polish" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-white/75 hover:text-white whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span>Text Polisher</span>
+        </button>
+        <button data-tab="sync" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-white/75 hover:text-white whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="cloud" class="w-4 h-4"></i>
+          <span>Cloud Sync</span>
         </button>
       </div>
     </nav>
@@ -252,6 +262,37 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 5: CLOUD DELTA SYNC & ALERTS -->
+    <section id="view-sync" class="hidden">
+      <form id="sync-config-form" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 max-w-2xl mx-auto space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Cloud Delta Sync &amp; Alerts</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Connected Gmail &amp; Google Apps Script Web App endpoint for cross-device delta sync.</p>
+        </div>
+
+        <div>
+          <label for="cfg-email" class="block text-xs font-semibold text-slate-700 mb-1">Gmail / Sync Profile</label>
+          <input id="cfg-email" type="email" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        </div>
+
+        <div>
+          <label for="cfg-url" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+          <input id="cfg-url" type="url" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        </div>
+
+        <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1">
+          <p><strong>Last Synced:</strong> <span id="cfg-last-sync">Never</span></p>
+          <p><strong>Sync Log:</strong> <span id="cfg-sync-log">Ready</span></p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="px-4 py-2 theme-btn text-white text-xs sm:text-sm font-semibold rounded-lg">Save &amp; Sync Delta</button>
+          <button id="btn-pull-remote" type="button" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold rounded-lg">Pull Remote State</button>
+          <button id="btn-enable-browser-notif" type="button" class="px-4 py-2 bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-semibold rounded-lg">Enable Browser Alerts</button>
+        </div>
+      </form>
+    </section>
   </main>
 
   <!-- ALERT MODAL -->
@@ -280,7 +321,10 @@
   <div id="toast" class="fixed bottom-4 left-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow-lg"></div>
 
   <script>
-    // --- STORE & LOCAL DATE/TIME HELPERS ---
+    const DEFAULT_SYNC_EMAIL = 'sivasakthi.ssepl@gmail.com';
+    const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxJVUHIPCkSMPrq3e_xHI1BL3DeupW4g8xvCv8-CUmNz0HmtO2nXIseNmJf5jxeYDPA/exec';
+    const DB_NAME = 'StrErpCloudSyncDB';
+
     function getLocalDateISO(date = new Date()) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -320,6 +364,11 @@
           themeColor: '#059669',
           activeWorkspaceId: 'ws_oxygen',
           workspaceOrder: ['ws_oxygen', 'ws_siva_sakthi', 'ws_str'],
+          sync: {
+            email: DEFAULT_SYNC_EMAIL,
+            url: DEFAULT_SYNC_URL,
+            lastSyncedAt: null
+          },
           updatedAt: ts
         },
         workspaces: {
@@ -331,10 +380,10 @@
             presets: ['48V 5kWh ESS Testing', 'Evovolt Board Follow-Up', 'Inverter QC Check'],
             work: [
               {
-                id: 'w_demo_1',
+                id: 'w_ox_1',
                 parentId: null,
                 title: '48V 5kWh ESS Testing & Log Verification',
-                notes: 'Trial task using new architecture',
+                notes: 'Delta sync enabled with sivasakthi.ssepl@gmail.com',
                 assignees: ['Prakashraj', 'Salma'],
                 status: 'Pending Processing',
                 startDate: today,
@@ -343,14 +392,14 @@
                 attachments: { photoMediaId: null, audioMediaId: null },
                 completedAt: null,
                 updatedAt: ts,
-                dirty: false,
+                dirty: true,
                 deleted: false
               },
               {
-                id: 'w_demo_2',
+                id: 'w_ox_2',
                 parentId: null,
                 title: 'Client Expo Display Box Preparation',
-                notes: 'Check enclosure finish and wiring',
+                notes: 'Verify enclosure finish and wiring',
                 assignees: ['Ezhil'],
                 status: 'Pending',
                 startDate: today,
@@ -359,7 +408,7 @@
                 attachments: { photoMediaId: null, audioMediaId: null },
                 completedAt: null,
                 updatedAt: ts,
-                dirty: false,
+                dirty: true,
                 deleted: false
               }
             ],
@@ -390,8 +439,6 @@
       };
     }
 
-    // --- INDEXEDDB (STATE + MEDIA BLOBS) ---
-    const DB_NAME = 'StrErpNewTrialDB';
     function openDB() {
       return new Promise((resolve) => {
         if (!window.indexedDB) return resolve(null);
@@ -452,7 +499,42 @@
       });
     }
 
-    // --- REMINDERS ---
+    function mergeById(localArr, remoteArr) {
+      const map = new Map((localArr || []).map((x) => [x.id, x]));
+      (remoteArr || []).forEach((r) => {
+        if (!r || !r.id) return;
+        const cur = map.get(r.id);
+        if (!cur || !cur.updatedAt || (r.updatedAt && r.updatedAt >= cur.updatedAt)) {
+          map.set(r.id, { ...cur, ...r, dirty: false });
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function buildDirtyDelta(st) {
+      const deltaWorkspaces = {};
+      Object.keys(st.workspaces || {}).forEach((wsId) => {
+        const wObj = st.workspaces[wsId];
+        const dirtyWork = (wObj.work || []).filter((i) => i.dirty);
+        const dirtyCalls = (wObj.calls || []).filter((i) => i.dirty);
+        const dirtyVisits = (wObj.visits || []).filter((i) => i.dirty);
+        deltaWorkspaces[wsId] = {
+          id: wObj.id,
+          name: wObj.name,
+          team: wObj.team,
+          statuses: wObj.statuses,
+          presets: wObj.presets,
+          work: dirtyWork,
+          calls: dirtyCalls,
+          visits: dirtyVisits
+        };
+      });
+      return {
+        settings: st.settings,
+        workspaces: deltaWorkspaces
+      };
+    }
+
     function showAlertModal(title, timeLabel) {
       document.getElementById('alert-title').textContent = title;
       document.getElementById('alert-time').textContent = timeLabel || '';
@@ -478,7 +560,6 @@
       } catch (_) {}
     }
 
-    // --- MAIN APP ---
     let db = null;
     let state = null;
     let filterStatus = 'ALL';
@@ -486,6 +567,7 @@
     let formOwners = [];
     let pendingPhotoBlob = null;
     let activeObjectUrls = [];
+    let isSyncing = false;
     let toastTimer = null;
 
     function toast(msg) {
@@ -493,7 +575,24 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function setSyncIndicator(status, logMsg) {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-status-text');
+      const logEl = document.getElementById('cfg-sync-log');
+      if (status === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+        txt.textContent = 'Syncing...';
+      } else if (status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        txt.textContent = 'Sync Retry';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-300';
+        txt.textContent = 'Sync Now';
+      }
+      if (logEl && logMsg) logEl.textContent = logMsg;
     }
 
     function clearObjectUrls() {
@@ -501,13 +600,97 @@
       activeObjectUrls = [];
     }
 
-    async function commitState() {
-      await saveStateToDB(db, state);
-      renderAll();
-    }
-
     function getActiveWS() {
       return state.workspaces[state.settings.activeWorkspaceId];
+    }
+
+    async function commitState(shouldSync = true) {
+      await saveStateToDB(db, state);
+      await renderAll();
+      if (shouldSync && navigator.onLine && state.settings.sync?.url) {
+        syncDelta(true);
+      }
+    }
+
+    async function syncDelta(silent = false) {
+      const syncCfg = state.settings.sync || {};
+      if (!syncCfg.url || !navigator.onLine) {
+        if (!silent) toast('Offline or missing Sync URL.');
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      setSyncIndicator('syncing', 'Pushing dirty changes & merging remote state...');
+      try {
+        const delta = buildDirtyDelta(state);
+        const res = await fetch(syncCfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            syncEmail: syncCfg.email || DEFAULT_SYNC_EMAIL,
+            lastSyncedAt: syncCfg.lastSyncedAt || null,
+            delta
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.ok && data.state && data.state.workspaces) {
+          const remote = data.state;
+          Object.keys(remote.workspaces).forEach((wsId) => {
+            const rw = remote.workspaces[wsId];
+            const lw = state.workspaces[wsId];
+            if (!lw) return;
+            lw.work = mergeById(lw.work, rw.work);
+            lw.calls = mergeById(lw.calls, rw.calls);
+            lw.visits = mergeById(lw.visits, rw.visits);
+          });
+          state.settings.sync.lastSyncedAt = data.syncedAt || new Date().toISOString();
+          await saveStateToDB(db, state);
+          await renderAll();
+          setSyncIndicator('ok', `Synced at ${new Date(state.settings.sync.lastSyncedAt).toLocaleTimeString()}`);
+          if (!silent) toast('Cloud delta sync complete!');
+        } else {
+          setSyncIndicator('ok', 'Request sent to Apps Script endpoint.');
+          if (!silent) toast('Sync response received.');
+        }
+      } catch (err) {
+        setSyncIndicator('error', `Local saved; remote sync error (${err.message})`);
+        if (!silent) toast('Saved locally; remote sync could not complete.');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pullRemoteState() {
+      const syncCfg = state.settings.sync || {};
+      if (!syncCfg.url || !navigator.onLine) {
+        return toast('Offline or missing Sync URL.');
+      }
+      setSyncIndicator('syncing', 'Pulling remote profile...');
+      try {
+        const u = new URL(syncCfg.url);
+        u.searchParams.set('email', syncCfg.email || DEFAULT_SYNC_EMAIL);
+        const res = await fetch(u.toString());
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.ok && data.state && data.state.workspaces) {
+          Object.keys(data.state.workspaces).forEach((wsId) => {
+            const rw = data.state.workspaces[wsId];
+            const lw = state.workspaces[wsId];
+            if (!lw) return;
+            lw.work = mergeById(lw.work, rw.work);
+            lw.calls = mergeById(lw.calls, rw.calls);
+            lw.visits = mergeById(lw.visits, rw.visits);
+          });
+          await saveStateToDB(db, state);
+          await renderAll();
+          setSyncIndicator('ok', 'Pulled & merged remote state.');
+          toast('Remote state pulled!');
+        }
+      } catch (err) {
+        setSyncIndicator('error', `Pull error (${err.message})`);
+        toast('Could not pull remote state.');
+      }
     }
 
     async function renderWork() {
@@ -516,7 +699,6 @@
       const query = document.getElementById('filter-search').value.trim().toLowerCase();
       const ownerFilter = document.getElementById('filter-owner').value;
 
-      // Status select & presets
       const fStatus = document.getElementById('f-status');
       const prevSt = fStatus.value;
       fStatus.innerHTML = ws.statuses.map((s) => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
@@ -524,14 +706,12 @@
 
       document.getElementById('presets-dl').innerHTML = ws.presets.map((p) => `<option value="${escapeHTML(p)}"></option>`).join('');
 
-      // Owner picker
       document.getElementById('f-owners-picker').innerHTML = ws.team.map((name) => {
         const idx = formOwners.indexOf(name);
         const picked = idx !== -1;
         return `<button type="button" data-pick-owner="${escapeHTML(name)}" class="px-2 py-1 rounded-full text-[11px] font-medium border ${picked ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-slate-50 text-slate-700 border-slate-200'}">${picked ? `${idx + 1}. ` : ''}${escapeHTML(name)}</button>`;
       }).join('');
 
-      // Filter pills & owner dropdown
       document.getElementById('filter-status-pills').innerHTML = ['ALL', ...ws.statuses].map((st) => {
         const act = filterStatus === st;
         return `<button type="button" data-fstatus="${escapeHTML(st)}" class="px-2.5 py-1 rounded-full text-xs font-medium border ${act ? 'theme-btn text-white border-transparent' : 'bg-white text-slate-700 border-slate-200'}">${st === 'ALL' ? 'All' : escapeHTML(st)}</button>`;
@@ -693,10 +873,19 @@
       document.getElementById('kpi-visits').textContent = String(ws.visits.filter((v) => !v.deleted && !v.done).length);
     }
 
+    function renderSyncTab() {
+      const syncCfg = state.settings.sync || {};
+      document.getElementById('cfg-email').value = syncCfg.email || DEFAULT_SYNC_EMAIL;
+      document.getElementById('cfg-url').value = syncCfg.url || DEFAULT_SYNC_URL;
+      document.getElementById('cfg-last-sync').textContent = syncCfg.lastSyncedAt
+        ? new Date(syncCfg.lastSyncedAt).toLocaleString()
+        : 'Never';
+      document.getElementById('header-sub').textContent = `${getActiveWS().name} • ${syncCfg.email || DEFAULT_SYNC_EMAIL}`;
+    }
+
     async function renderAll() {
-      const ws = getActiveWS();
       document.getElementById('ws-select').value = state.settings.activeWorkspaceId;
-      document.getElementById('active-ws-label').textContent = `${ws.name} • New Architecture Trial`;
+      renderSyncTab();
       renderKPIs();
       await renderWork();
       renderCallsAndVisits();
@@ -705,6 +894,12 @@
     async function init() {
       db = await openDB();
       state = (await loadStateFromDB(db)) || createInitialState();
+      if (!state.settings.sync) {
+        state.settings.sync = { email: DEFAULT_SYNC_EMAIL, url: DEFAULT_SYNC_URL, lastSyncedAt: null };
+      } else {
+        if (!state.settings.sync.email) state.settings.sync.email = DEFAULT_SYNC_EMAIL;
+        if (!state.settings.sync.url) state.settings.sync.url = DEFAULT_SYNC_URL;
+      }
       await saveStateToDB(db, state);
 
       const today = getLocalDateISO();
@@ -716,13 +911,13 @@
         state.settings.activeWorkspaceId = e.target.value;
         formOwners = [];
         filterStatus = 'ALL';
-        await commitState();
+        await commitState(false);
       });
 
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const tab = btn.dataset.tab;
-          ['work', 'calls', 'visits', 'polish'].forEach((t) => {
+          ['work', 'calls', 'visits', 'polish', 'sync'].forEach((t) => {
             document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
           });
           document.querySelectorAll('.tab-btn').forEach((b) => {
@@ -811,7 +1006,7 @@
         document.getElementById('f-media-badge').textContent = '';
         e.target.reset();
         document.getElementById('f-start').value = getLocalDateISO();
-        await commitState();
+        await commitState(true);
         toast('Task added!');
       });
 
@@ -849,7 +1044,7 @@
               w.dirty = true;
             }
           });
-          await commitState();
+          await commitState(true);
           return;
         }
         const reopen = e.target.closest('button[data-reopen]');
@@ -860,7 +1055,7 @@
             item.completedAt = null;
             item.updatedAt = new Date().toISOString();
             item.dirty = true;
-            await commitState();
+            await commitState(true);
           }
           return;
         }
@@ -879,7 +1074,7 @@
             dirty: true,
             deleted: false
           });
-          await commitState();
+          await commitState(true);
           return;
         }
         const subDel = e.target.closest('button[data-subdel]');
@@ -889,7 +1084,7 @@
             s.deleted = true;
             s.updatedAt = new Date().toISOString();
             s.dirty = true;
-            await commitState();
+            await commitState(true);
           }
         }
       };
@@ -907,7 +1102,7 @@
             item.completedAt = item.status === 'Completed' ? new Date().toISOString() : null;
             item.updatedAt = new Date().toISOString();
             item.dirty = true;
-            await commitState();
+            await commitState(true);
           }
           return;
         }
@@ -918,7 +1113,7 @@
             s.status = subChk.checked ? 'Completed' : 'Pending';
             s.updatedAt = new Date().toISOString();
             s.dirty = true;
-            await commitState();
+            await commitState(true);
           }
         }
       });
@@ -940,7 +1135,7 @@
         });
         e.target.reset();
         document.getElementById('c-date').value = getLocalDateISO();
-        await commitState();
+        await commitState(true);
         toast('Call added!');
       });
 
@@ -949,12 +1144,12 @@
         const doneBtn = e.target.closest('button[data-call-done]');
         if (doneBtn) {
           const c = ws.calls.find((x) => x.id === doneBtn.dataset.callDone);
-          if (c) { c.done = !c.done; c.updatedAt = new Date().toISOString(); c.dirty = true; await commitState(); }
+          if (c) { c.done = !c.done; c.updatedAt = new Date().toISOString(); c.dirty = true; await commitState(true); }
         }
         const delBtn = e.target.closest('button[data-call-del]');
         if (delBtn) {
           const c = ws.calls.find((x) => x.id === delBtn.dataset.callDel);
-          if (c) { c.deleted = true; c.updatedAt = new Date().toISOString(); c.dirty = true; await commitState(); }
+          if (c) { c.deleted = true; c.updatedAt = new Date().toISOString(); c.dirty = true; await commitState(true); }
         }
       });
 
@@ -975,7 +1170,7 @@
         });
         e.target.reset();
         document.getElementById('v-date').value = getLocalDateISO();
-        await commitState();
+        await commitState(true);
         toast('Visit added!');
       });
 
@@ -984,12 +1179,12 @@
         const doneBtn = e.target.closest('button[data-visit-done]');
         if (doneBtn) {
           const v = ws.visits.find((x) => x.id === doneBtn.dataset.visitDone);
-          if (v) { v.done = !v.done; v.updatedAt = new Date().toISOString(); v.dirty = true; await commitState(); }
+          if (v) { v.done = !v.done; v.updatedAt = new Date().toISOString(); v.dirty = true; await commitState(true); }
         }
         const delBtn = e.target.closest('button[data-visit-del]');
         if (delBtn) {
           const v = ws.visits.find((x) => x.id === delBtn.dataset.visitDel);
-          if (v) { v.deleted = true; v.updatedAt = new Date().toISOString(); v.dirty = true; await commitState(); }
+          if (v) { v.deleted = true; v.updatedAt = new Date().toISOString(); v.dirty = true; await commitState(true); }
         }
       });
 
@@ -1014,8 +1209,27 @@
         }
       });
 
+      document.getElementById('sync-config-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        state.settings.sync.email = document.getElementById('cfg-email').value.trim() || DEFAULT_SYNC_EMAIL;
+        state.settings.sync.url = document.getElementById('cfg-url').value.trim() || DEFAULT_SYNC_URL;
+        state.settings.updatedAt = new Date().toISOString();
+        await saveStateToDB(db, state);
+        renderSyncTab();
+        await syncDelta(false);
+      });
+
+      document.getElementById('btn-pull-remote').addEventListener('click', pullRemoteState);
+      document.getElementById('btn-sync-now').addEventListener('click', () => syncDelta(false));
+
+      document.getElementById('btn-enable-browser-notif').addEventListener('click', async () => {
+        if (!('Notification' in window)) return toast('Notifications not supported.');
+        const p = await Notification.requestPermission();
+        toast(p === 'granted' ? 'Browser alerts enabled!' : 'Permission denied.');
+      });
+
       document.getElementById('btn-test-alert').addEventListener('click', () => {
-        showAlertModal('Trial Alert — 48V ESS Check', 'Local Time Alert Active');
+        showAlertModal('STR ERP Alert', `Sync: ${state.settings.sync.email}`);
       });
       document.getElementById('btn-close-alert').addEventListener('click', () => {
         document.getElementById('alert-modal').classList.add('hidden');
