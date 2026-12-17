@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STR ERP — Tasks Assistant</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --theme-primary: #059669;
+      --theme-dark: #065f46;
+      --theme-bg: #f4f7f5;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+      background-color: var(--theme-bg);
+    }
+    .theme-header { background-color: var(--theme-primary) !important; }
+    .theme-nav { background-color: var(--theme-dark) !important; }
+    .theme-btn { background-color: var(--theme-primary) !important; }
+    .theme-btn:hover { filter: brightness(0.92); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4 sm:space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl theme-header text-white flex items-center justify-center shrink-0">
+          <i data-lucide="shield-check" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div class="min-w-0">
+          <h2 id="login-app-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">STR ERP — Tasks Assistant</h2>
+          <p class="text-[11px] sm:text-xs text-slate-500">Sign in to access Oxygen, Siva Sakthi PL &amp; STR</p>
+        </div>
+      </div>
+      <form id="login-form" class="space-y-3">
+        <div>
+          <label for="login-uid" class="block text-xs font-semibold text-slate-700 mb-1">User ID</label>
+          <input id="login-uid" type="text" required autocomplete="username" value="admin" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="login-pwd" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <div class="relative">
+            <input id="login-pwd" type="password" required autocomplete="current-password" value="1234" class="w-full pl-3 pr-10 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button id="btn-toggle-login-pwd" type="button" aria-label="Show or hide password" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
+              <i id="login-pwd-eye" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <p id="login-error" class="text-xs text-rose-600 font-medium hidden">Invalid User ID or Password.</p>
+        <button type="submit" class="w-full py-2.5 theme-btn text-white text-sm font-semibold rounded-lg shadow-sm transition">Sign In</button>
+      </form>
+      <p class="text-[11px] text-slate-400 text-center">Default: <code>admin</code> / <code>1234</code> (editable in Settings)</p>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="theme-header text-white shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 relative">
+        <button id="btn-ws-menu" type="button" aria-label="Open Workspaces" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center shrink-0 transition">
+          <i data-lucide="menu" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+        </button>
+        <div id="header-icon-box" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center shrink-0 overflow-hidden">
+          <i id="header-icon-svg" data-lucide="clipboard-check" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+          <img id="header-icon-img" src="" alt="App Icon" class="w-full h-full object-cover hidden" />
+        </div>
+        <div class="min-w-0">
+          <h1 id="header-title" class="text-sm sm:text-lg font-bold leading-tight truncate">STR ERP — Tasks Assistant</h1>
+          <p id="header-sub" class="text-[11px] sm:text-xs text-white/80 truncate">Oxygen</p>
+        </div>
+
+        <!-- Workspace Switcher Dropdown -->
+        <div id="ws-dropdown" class="hidden absolute left-0 top-11 sm:top-12 w-56 sm:w-60 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-50">
+          <p class="px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Workspaces</p>
+          <div id="ws-dropdown-list"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0 relative">
+        <button id="btn-notif-bell" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 transition" title="Notifications & Reminders">
+          <i data-lucide="bell" class="w-4 h-4 text-white"></i>
+          <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
+        </button>
+        <div id="notif-panel" class="hidden absolute right-0 top-10 sm:top-11 w-72 sm:w-80 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 z-50 overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">Notifications &amp; Reminders</span>
+            <div class="flex items-center gap-2">
+              <button id="btn-notif-readall" type="button" class="text-[11px] font-semibold text-emerald-700 hover:underline">Mark read</button>
+              <button id="btn-notif-clear" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600">Clear</button>
+            </div>
+          </div>
+          <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
+        </div>
+        <button id="btn-sync-status" type="button" class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-medium border border-white/20 transition" title="Sync Status">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-300 shrink-0"></span>
+          <span id="sync-label" class="hidden sm:inline">Local</span>
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="btn-settings" type="button" class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-medium border border-white/20 transition" title="Mini-Settings & Customization">
+          <i data-lucide="settings" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          <span class="hidden md:inline">Settings</span>
+        </button>
+        <button id="btn-logout" type="button" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-medium border border-white/20 transition" title="Lock / Sign Out">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="theme-nav border-t border-white/15">
+      <div class="max-w-7xl mx-auto px-2 sm:px-4 flex gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
+        <button data-tab="work" class="tab-btn px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-[11px] sm:text-sm font-medium border-b-2 border-white text-white whitespace-nowrap flex items-center gap-1 sm:gap-1.5">
+          <i data-lucide="list-todo" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          <span id="lbl-tab-work">Work / Tasks</span>
+        </button>
+        <button data-tab="calls" class="tab-btn px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-[11px] sm:text-sm font-medium border-b-2 border-transparent text-white/75 hover:text-white whitespace-nowrap flex items-center gap-1 sm:gap-1.5">
+          <i data-lucide="phone-call" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          <span id="lbl-tab-calls">Tomorrow's Calls</span>
+        </button>
+        <button data-tab="visits" class="tab-btn px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-[11px] sm:text-sm font-medium border-b-2 border-transparent text-white/75 hover:text-white whitespace-nowrap flex items-center gap-1 sm:gap-1.5">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          <span id="lbl-tab-visits">Scheduled Visits</span>
+        </button>
+        <button data-tab="polish" class="tab-btn px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-[11px] sm:text-sm font-medium border-b-2 border-transparent text-white/75 hover:text-white whitespace-nowrap flex items-center gap-1 sm:gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          <span id="lbl-tab-polish">Text Polisher</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl w-full mx-auto px-2.5 sm:px-4 py-3 sm:py-5 flex-1 space-y-3 sm:space-y-4 pb-20 lg:pb-6">
+
+    <!-- KPI Row (2x2 compact on mobile, 4-col wide on PC) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div class="bg-white rounded-xl p-2.5 sm:p-3 border border-slate-200 shadow-sm">
+        <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">Pending / Processing</p>
+        <p class="text-lg sm:text-xl font-bold text-amber-600 mt-0.5"><span id="kpi-active">0</span></p>
+      </div>
+      <div class="bg-white rounded-xl p-2.5 sm:p-3 border border-slate-200 shadow-sm">
+        <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">Completed</p>
+        <p id="kpi-completed" class="text-lg sm:text-xl font-bold text-emerald-700 mt-0.5">0</p>
+      </div>
+      <div class="bg-white rounded-xl p-2.5 sm:p-3 border border-slate-200 shadow-sm">
+        <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">Tomorrow's Calls</p>
+        <p id="kpi-calls" class="text-lg sm:text-xl font-bold text-sky-700 mt-0.5">0</p>
+      </div>
+      <div class="bg-white rounded-xl p-2.5 sm:p-3 border border-slate-200 shadow-sm">
+        <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">Scheduled Visits</p>
+        <p id="kpi-visits" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">0</p>
+      </div>
+    </section>
+
+    <!-- TAB 1: WORK / TASKS -->
+    <section id="view-work" class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+      <!-- Left Form + Filters (PC Landscape Sidebar) -->
+      <div id="work-form-panel" class="lg:col-span-4 space-y-3 lg:sticky lg:top-28">
+        <form id="record-form" class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs sm:text-sm font-bold text-slate-900">Add Work / Task</h2>
+            <div class="flex items-center gap-1">
+              <select id="speech-lang" class="text-[11px] border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50">
+                <option value="ta-IN">தமிழ்</option>
+                <option value="en-IN">English</option>
+              </select>
+              <button id="btn-dictate-title" type="button" title="Voice-to-Text" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">
+                <i data-lucide="mic" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <input id="f-title" type="text" required list="presets-dl" placeholder="Task headline (Tamil / English)..." class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <datalist id="presets-dl"></datalist>
+
+          <textarea id="f-notes" rows="2" placeholder="Second line: details or instructions..." class="w-full px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+
+          <div>
+            <label for="f-status" class="block text-[11px] font-semibold text-slate-600 mb-1">Status</label>
+            <select id="f-status" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Priority Assignees (Click to toggle order)</label>
+            <div id="f-owners-picker" class="flex flex-wrap gap-1 sm:gap-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="f-start" class="block text-[11px] font-semibold text-slate-600 mb-1">Start Date</label>
+              <input id="f-start" type="date" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label for="f-finish" class="block text-[11px] font-semibold text-slate-600 mb-1">Deadline</label>
+              <input id="f-finish" type="date" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- 12h AM/PM Reminder Picker + Repeat -->
+          <div class="bg-emerald-50/60 border border-emerald-200 rounded-lg p-2 sm:p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[11px] font-semibold text-emerald-900 flex items-center gap-1">
+                <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+                <span>Reminder (12h AM / PM)</span>
+              </label>
+              <select id="f-rem-repeat" class="px-1.5 py-0.5 text-[11px] font-semibold border border-emerald-300 rounded bg-white text-emerald-900">
+                <option value="once">Once</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+              <input id="f-rem-date" type="date" class="col-span-2 px-1.5 py-1 text-xs border border-slate-300 rounded bg-white" />
+              <select id="f-rem-hr" class="px-1 py-1 text-xs border border-slate-300 rounded bg-white">
+                <option value="">Hr</option>
+                <option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option>
+                <option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option>
+              </select>
+              <div class="flex gap-1">
+                <select id="f-rem-min" class="w-1/2 px-0.5 py-1 text-xs border border-slate-300 rounded bg-white">
+                  <option>00</option><option>15</option><option>30</option><option>45</option>
+                </select>
+                <select id="f-rem-ampm" class="w-1/2 px-0.5 py-1 text-xs border border-slate-300 rounded bg-white">
+                  <option>AM</option><option>PM</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo & Audio Attachments -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <label class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] sm:text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>Photo</span>
+              <input id="f-photo" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="btn-record-audio" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] sm:text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">
+              <i data-lucide="mic" class="w-3.5 h-3.5 text-rose-600"></i>
+              <span id="rec-label">Voice Memo</span>
+            </button>
+            <span id="f-media-badge" class="text-[11px] text-emerald-700 font-medium"></span>
+          </div>
+
+          <button type="submit" class="w-full py-2 theme-btn text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm transition">+ Add Task</button>
+        </form>
+
+        <!-- Filters -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-2.5 sm:p-3 space-y-2">
+          <input id="filter-search" type="text" placeholder="Search tasks, notes, or assignees..." class="w-full px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div id="filter-status-pills" class="flex flex-wrap gap-1 sm:gap-1.5"></div>
+          <select id="filter-owner" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"></select>
+        </div>
+      </div>
+
+      <!-- Right Cards Grid + Collapsible Completed Drawer -->
+      <div class="lg:col-span-8 space-y-3 sm:space-y-4">
+        <div id="work-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3"></div>
+        <div id="completed-drawer" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden hidden">
+          <button id="btn-toggle-completed" type="button" class="w-full px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between text-left hover:bg-slate-50">
+            <span class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
+              <i id="comp-chevron" data-lucide="chevron-right" class="w-4 h-4 transition-transform"></i>
+              <span>Completed (<span id="comp-count">0</span>)</span>
+            </span>
+            <span class="text-[10px] sm:text-[11px] text-slate-400">Tap to expand</span>
+          </button>
+          <div id="completed-list" class="hidden border-t border-slate-100 divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TOMORROW'S CALLS -->
+    <section id="view-calls" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+      <form id="call-form" class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+        <h2 class="text-xs sm:text-sm font-bold text-slate-900">Add Tomorrow's Call</h2>
+        <input id="c-title" type="text" required placeholder="Who to call..." class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-slate-300 rounded-lg" />
+        <input id="c-notes" type="text" placeholder="Topic / phone number..." class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-slate-300 rounded-lg" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="c-date" type="date" class="px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
+          <input id="c-time" type="time" value="10:00" class="px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
+        </div>
+        <select id="c-owner" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+        <button type="submit" class="w-full py-2 theme-btn text-white text-xs sm:text-sm font-semibold rounded-lg">Add Call</button>
+      </form>
+      <div id="calls-grid" class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3"></div>
+    </section>
+
+    <!-- TAB 3: SCHEDULED VISITS -->
+    <section id="view-visits" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+      <form id="visit-form" class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+        <h2 class="text-xs sm:text-sm font-bold text-slate-900">Add Scheduled Visit</h2>
+        <input id="v-title" type="text" required placeholder="Site / Client name..." class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-slate-300 rounded-lg" />
+        <input id="v-notes" type="text" placeholder="Purpose / address..." class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-slate-300 rounded-lg" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="v-date" type="date" class="px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
+          <input id="v-time" type="time" value="10:00" class="px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
+        </div>
+        <select id="v-owner" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+        <button type="submit" class="w-full py-2 theme-btn text-white text-xs sm:text-sm font-semibold rounded-lg">Add Visit</button>
+      </form>
+      <div id="visits-grid" class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3"></div>
+    </section>
+
+    <!-- TAB 4: TEXT POLISHER -->
+    <section id="view-polish" class="hidden">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 sm:p-5 max-w-3xl mx-auto space-y-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Quick Note &amp; Message Cleaner</h2>
+          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Type or paste rough notes. Automatically replaces "UPS" with "ESS", cleans spacing, and formats a ready-to-send update.</p>
+        </div>
+        <textarea id="p-input" rows="4" placeholder="Paste rough note here (e.g. evovolt ups 48v testing pending prakashraj tomorrow 10am call)..." class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-polish" type="button" class="px-3.5 sm:px-4 py-1.5 sm:py-2 theme-btn text-white text-xs sm:text-sm font-semibold rounded-lg transition">Clean &amp; Format</button>
+          <button id="btn-copy-polished" type="button" class="px-3.5 sm:px-4 py-1.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-medium rounded-lg transition">Copy Output</button>
+        </div>
+        <div id="p-output-wrap" class="hidden bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Cleaned Output</p>
+          <pre id="p-output" class="text-xs sm:text-sm text-slate-800 whitespace-pre-wrap font-sans"></pre>
+        </div>
+        <div id="p-copy-fallback" class="hidden space-y-1">
+          <p class="text-[11px] text-amber-700 font-medium">Press Ctrl+C / long-press to copy:</p>
+          <textarea id="p-copy-box" rows="2" readonly class="w-full px-2.5 py-1.5 text-xs bg-amber-50 border border-amber-200 rounded-lg"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Floating + Add Button -->
+  <button id="btn-mobile-add" type="button" class="lg:hidden fixed bottom-4 right-4 z-40 px-3.5 py-2.5 rounded-full theme-btn text-white shadow-xl flex items-center gap-1 text-xs font-bold">
+    <i data-lucide="plus" class="w-4 h-4"></i>
+    <span>Add</span>
+  </button>
+
+  <!-- EDIT & RESCHEDULE TASK MODAL -->
+  <div id="edit-task-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl max-h-[92vh] overflow-y-auto space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm sm:text-base font-bold text-slate-900">Edit &amp; Reschedule Task</h3>
+        <button id="btn-close-edit-task" type="button" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="edit-task-form" class="space-y-3">
+        <div>
+          <label for="e-title" class="block text-xs font-semibold text-slate-700 mb-1">Task Title</label>
+          <input id="e-title" type="text" required class="w-full px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="e-status" class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="e-status" class="w-full px-2.5 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Assigned To / Role</label>
+            <div id="e-owners-picker" class="flex flex-wrap gap-1"></div>
+          </div>
+        </div>
+        <div>
+          <label for="e-notes" class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+          <textarea id="e-notes" rows="2" class="w-full px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="e-start" class="block text-xs font-semibold text-slate-700 mb-1">Starting Date</label>
+            <input id="e-start" type="date" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="e-finish" class="block text-xs font-semibold text-slate-700 mb-1">Finishing Date</label>
+            <input id="e-finish" type="date" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 sm:p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] sm:text-xs font-semibold text-emerald-900 flex items-center gap-1">
+              <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+              <span>Reminder Date &amp; Time (AM / PM)</span>
+            </label>
+            <select id="e-rem-repeat" class="px-2 py-0.5 text-[11px] font-semibold border border-emerald-300 rounded bg-white text-emerald-900">
+              <option value="once">Once</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <input id="e-rem-date" type="date" class="col-span-2 px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+            <select id="e-rem-hr" class="px-1.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <option value="">Hr</option>
+              <option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option>
+              <option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option>
+            </select>
+            <div class="flex gap-1">
+              <select id="e-rem-min" class="w-1/2 px-0.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                <option>00</option><option>15</option><option>30</option><option>45</option>
+              </select>
+              <select id="e-rem-ampm" class="w-1/2 px-0.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                <option>AM</option><option>PM</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-cancel-edit-task" type="button" class="px-3.5 py-1.5 text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 text-xs sm:text-sm font-semibold theme-btn text-white rounded-lg shadow-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MINI-SETTINGS & CUSTOMIZATION MODAL -->
+  <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-4 sm:p-5 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4 sm:space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm sm:text-base font-bold text-slate-900">Mini-Settings &amp; Customization</h3>
+        <button id="btn-close-settings" type="button" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Appearance & Login -->
+      <form id="settings-app-form" class="space-y-3">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Appearance, Tabs &amp; Security</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="s-title" class="block text-xs font-semibold text-slate-700 mb-1">App Title</label>
+            <input id="s-title" type="text" required class="w-full px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label for="s-color" class="block text-xs font-semibold text-slate-700 mb-1">Theme Color</label>
+            <input id="s-color" type="color" class="w-full h-9 rounded-lg border border-slate-300 cursor-pointer" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Custom App Icon Photo</label>
+            <input id="s-icon-file" type="file" accept="image/*" class="text-xs w-full" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="s-uid" class="block text-xs font-semibold text-slate-700 mb-1">Login ID</label>
+              <input id="s-uid" type="text" required class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label for="s-pwd" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+              <input id="s-pwd" type="text" required class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <input id="s-tab-work" type="text" placeholder="Tab 1" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+          <input id="s-tab-calls" type="text" placeholder="Tab 2" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+          <input id="s-tab-visits" type="text" placeholder="Tab 3" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+          <input id="s-tab-polish" type="text" placeholder="Tab 4" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+        </div>
+        <button type="submit" class="px-4 py-1.5 theme-btn text-white text-xs font-semibold rounded-lg">Save App Settings</button>
+      </form>
+
+      <!-- Cloud Delta Sync -->
+      <form id="settings-sync-form" class="border-t border-slate-100 pt-3.5 space-y-2.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cloud Delta Sync &amp; Alerts</p>
+        <input id="s-sync-email" type="email" placeholder="sivasakthi.ssepl@gmail.com" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+        <input id="s-sync-url" type="text" placeholder="Script ID (AKfycb...) or Full Apps Script Web App URL" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="px-3.5 py-1.5 theme-btn text-white text-xs font-semibold rounded-lg">Save Sync</button>
+          <button id="btn-sync-now" type="button" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-lg">Sync Now</button>
+          <button id="btn-enable-notif" type="button" class="px-3.5 py-1.5 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold rounded-lg">Enable Browser Alerts</button>
+          <button id="btn-test-notif" type="button" class="px-3.5 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-lg">Test Alert + 2s Vibrate</button>
+        </div>
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <button id="btn-export-backup" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold rounded-lg">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Download Full Backup (.json)</span>
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-lg cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Restore Backup (.json)</span>
+            <input id="inp-import-backup" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </form>
+
+      <!-- Workspaces, Team Priority, Statuses, Presets (All with ↑ ↓ Rename Delete) -->
+      <div class="border-t border-slate-100 pt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-slate-800">Workspaces</p>
+          <div class="flex gap-1.5">
+            <input id="add-ws-inp" type="text" placeholder="New workspace..." class="flex-1 px-2.5 py-1 text-xs border border-slate-300 rounded-lg" />
+            <button id="btn-add-ws" type="button" class="px-2.5 py-1 theme-btn text-white text-xs font-semibold rounded-lg">Add</button>
+          </div>
+          <div id="list-ws" class="space-y-1 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-slate-800">Team Priority (1, 2, 3...)</p>
+          <div class="flex gap-1.5">
+            <input id="add-team-inp" type="text" placeholder="Staff / worker name..." class="flex-1 px-2.5 py-1 text-xs border border-slate-300 rounded-lg" />
+            <button id="btn-add-team" type="button" class="px-2.5 py-1 theme-btn text-white text-xs font-semibold rounded-lg">Add</button>
+          </div>
+          <div id="list-team" class="space-y-1 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-slate-800">Task Statuses</p>
+          <div class="flex gap-1.5">
+            <input id="add-status-inp" type="text" placeholder="New status..." class="flex-1 px-2.5 py-1 text-xs border border-slate-300 rounded-lg" />
+            <button id="btn-add-status" type="button" class="px-2.5 py-1 theme-btn text-white text-xs font-semibold rounded-lg">Add</button>
+          </div>
+          <div id="list-statuses" class="space-y-1 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-slate-800">Quick Task Presets</p>
+          <div class="flex gap-1.5">
+            <input id="add-preset-inp" type="text" placeholder="New quick preset..." class="flex-1 px-2.5 py-1 text-xs border border-slate-300 rounded-lg" />
+            <button id="btn-add-preset" type="button" class="px-2.5 py-1 theme-btn text-white text-xs font-semibold rounded-lg">Add</button>
+          </div>
+          <div id="list-presets" class="space-y-1 max-h-40 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REMINDER ALERT MODAL -->
+  <div id="rem-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-sm w-full p-4 sm:p-5 shadow-2xl border-2 border-emerald-500 space-y-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+          <i data-lucide="bell-ring" class="w-5 h-5 text-emerald-700"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Reminder Due</h3>
+          <p id="rem-modal-time" class="text-xs text-emerald-700 font-semibold"></p>
+        </div>
+      </div>
+      <p id="rem-modal-title" class="text-sm font-semibold bg-slate-50 p-3 rounded-lg border border-slate-200"></p>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="btn-rem-snooze" type="button" class="px-3 py-1.5 text-xs font-semibold bg-amber-100 text-amber-900 rounded-lg">Snooze 15m</button>
+        <button id="btn-rem-complete" type="button" class="px-3 py-1.5 text-xs font-semibold theme-btn text-white rounded-lg">Mark Completed</button>
+        <button id="btn-rem-close" type="button" class="px-3 py-1.5 text-xs bg-slate-100 text-slate-700 rounded-lg">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX MODAL -->
+  <div id="lightbox-modal" class="fixed inset-0 bg-slate-950/90 z-50 hidden items-center justify-center p-4">
+    <button id="btn-close-lightbox" type="button" class="absolute top-4 right-4 p-2 rounded-full bg-white/15 text-white hover:bg-white/25">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <img id="lightbox-img" src="" alt="Full Preview" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl" />
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-4 left-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow-lg"></div>
+
+  <script>
+    const DB_NAME = 'OxygenOfficeERP_DB';
+    const DB_STORE = 'erp_store';
+    const LS_KEY = 'oxygen_office_erp_v1';
+    const DRAFT_KEY = 'str_erp_draft_v1';
+
+    let idb = null;
+    let store = null;
+    let ws = null;
+    let activeTab = 'work';
+    let filterStatus = 'ALL';
+    let compExpanded = false;
+    let formOwners = [];
+    let editOwners = [];
+    let editingTaskId = null;
+    let editingListItem = null;
+    let pendingPhoto = '';
+    let pendingAudio = '';
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let activeRemId = null;
+    let syncTimer = null;
+    let isSyncing = false;
+    let pendingSyncRender = false;
+    let toastTimer = null;
+    let audioCtx = null;
+
+    const nowISO = () => new Date().toISOString();
+    const todayISO = () => new Date().toISOString().split('T')[0];
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function defaultWorkspace(name) {
+      const ts = '2025-01-01T00:00:00.000Z';
+      const isOxy = name === 'Oxygen';
+      return {
+        team: isOxy ? ['Prakashraj', 'Salma', 'Ezhil', 'Madhumitha', 'Mr. Saravanan', 'Thiyagaraj'] : ['Thiyagaraj', 'Manager', 'Operator'],
+        statuses: ['Pending', 'Pending Processing', 'Completed'],
+        presets: isOxy ? ['48V 5kWh ESS Testing', 'Evovolt Board Follow-Up', 'Inverter QC Check'] : ['Daily Production Check', 'Material Dispatch'],
+        work: isOxy ? [
+          { id: 'ox1', parent: null, title: 'R&D: Hybrid Board Design & Testing (Evovolt)', notes: 'December priority execution', owners: ['Prakashraj', 'Thiyagaraj'], status: 'Pending Processing', startDate: todayISO(), finishDate: '', reminderDate: '', reminderTime: '', reminderFired: false, photo: '', audio: '', completedAt: '', updatedAt: ts, deleted: false },
+          { id: 'ox1_s1', parent: 'ox1', title: 'Verify 48V cycling test logs', notes: '', owners: ['Salma'], status: 'Pending', startDate: todayISO(), finishDate: '', reminderDate: '', reminderTime: '', reminderFired: false, photo: '', audio: '', completedAt: '', updatedAt: ts, deleted: false },
+          { id: 'ox2', parent: null, title: 'Expo Planning & Display Boxes', notes: 'Finalize timeline and dummy enclosures', owners: ['Ezhil'], status: 'Pending', startDate: todayISO(), finishDate: '', reminderDate: '', reminderTime: '', reminderFired: false, photo: '', audio: '', completedAt: '', updatedAt: ts, deleted: false }
+        ] : [],
+        calls: [],
+        visits: [],
+        lastSyncAt: ''
+      };
+    }
+
+    function defaultStore() {
+      return {
+        appTitle: 'STR ERP — Tasks Assistant',
+        themeColor: '#059669',
+        appIcon: '',
+        auth: { userId: 'admin', password: '1234' },
+        tabLabels: { work: 'Work / Tasks', calls: "Tomorrow's Calls", visits: 'Scheduled Visits', polish: 'Text Polisher' },
+        syncUrl: '',
+        syncEmail: 'sivasakthi.ssepl@gmail.com',
+        activeWorkspace: 'Oxygen',
+        workspaceOrder: ['Oxygen', 'Siva Sakthi PL', 'STR'],
+        settingsUpdatedAt: '',
+        notifications: [],
+        workspaces: {
+          'Oxygen': defaultWorkspace('Oxygen'),
+          'Siva Sakthi PL': defaultWorkspace('Siva Sakthi PL'),
+          'STR': defaultWorkspace('STR')
+        }
+      };
+    }
+
+    function openIDB() {
+      return new Promise(res => {
+        if (!window.indexedDB) return res(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+        };
+        req.onsuccess = e => res(e.target.result);
+        req.onerror = () => res(null);
+      });
+    }
+
+    function readIDB() {
+      return new Promise(res => {
+        if (!idb) return res(null);
+        try {
+          const req = idb.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get('main');
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => res(null);
+        } catch (e) { res(null); }
+      });
+    }
+
+    async function loadStore() {
+      idb = await openIDB();
+      let data = await readIDB();
+      if (!data) {
+        try { data = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) {}
+      }
+      if (!data || !data.workspaces) data = defaultStore();
+      if (!data.appTitle || data.appTitle === 'Office Assistant') data.appTitle = 'STR ERP — Tasks Assistant';
+      if (!data.tabLabels) data.tabLabels = {};
+      if (!data.tabLabels.polish) data.tabLabels.polish = 'Text Polisher';
+      if (!Array.isArray(data.notifications)) data.notifications = [];
+      if (!data.syncEmail || data.syncEmail === 'oxygenenergythiyagaraj35@gmail.com') {
+        data.syncEmail = 'sivasakthi.ssepl@gmail.com';
+      }
+      return data;
+    }
+
+    function saveStore(skipSync) {
+      store.workspaces[store.activeWorkspace] = ws;
+      if (idb) {
+        try { idb.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(store, 'main'); } catch (e) {}
+      }
+      try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+      updateSyncUI();
+      if (!skipSync && store.syncUrl && navigator.onLine) {
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => runDeltaSync(true), 1500);
+      }
+    }
+
+    function saveDraftInputs() {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          fTitle: document.getElementById('f-title').value,
+          fNotes: document.getElementById('f-notes').value,
+          pInput: document.getElementById('p-input').value
+        }));
+      } catch (e) {}
+    }
+
+    function restoreDraftInputs() {
+      try {
+        const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}');
+        if (d.fTitle) document.getElementById('f-title').value = d.fTitle;
+        if (d.fNotes) document.getElementById('f-notes').value = d.fNotes;
+        if (d.pInput) document.getElementById('p-input').value = d.pInput;
+      } catch (e) {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function darkenHex(hex, amt) {
+      const n = parseInt((hex || '#059669').replace('#', ''), 16);
+      if (isNaN(n)) return '#065f46';
+      const r = Math.max(0, ((n >> 16) & 255) - amt);
+      const g = Math.max(0, ((n >> 8) & 255) - amt);
+      const b = Math.max(0, (n & 255) - amt);
+      return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+
+    function applyAppearance() {
+      const color = store.themeColor || '#059669';
+      document.documentElement.style.setProperty('--theme-primary', color);
+      document.documentElement.style.setProperty('--theme-dark', darkenHex(color, 18));
+      const title = store.appTitle || 'STR ERP — Tasks Assistant';
+      document.title = title;
+      document.getElementById('header-title').textContent = title;
+      document.getElementById('login-app-title').textContent = title;
+      document.getElementById('header-sub').textContent = store.activeWorkspace;
+
+      const img = document.getElementById('header-icon-img');
+      const svg = document.getElementById('header-icon-svg');
+      if (store.appIcon) {
+        img.src = store.appIcon;
+        img.classList.remove('hidden');
+        svg.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        svg.classList.remove('hidden');
+      }
+
+      const lbls = store.tabLabels || {};
+      document.getElementById('lbl-tab-work').textContent = lbls.work || 'Work / Tasks';
+      document.getElementById('lbl-tab-calls').textContent = lbls.calls || "Tomorrow's Calls";
+      document.getElementById('lbl-tab-visits').textContent = lbls.visits || 'Scheduled Visits';
+      document.getElementById('lbl-tab-polish').textContent = lbls.polish || 'Text Polisher';
+      renderWorkspaceDropdown();
+    }
+
+    function renderWorkspaceDropdown() {
+      const box = document.getElementById('ws-dropdown-list');
+      box.innerHTML = store.workspaceOrder.map(name => {
+        const active = name === store.activeWorkspace;
+        return `
+          <button type="button" data-ws="${escapeHTML(name)}" class="w-full text-left px-3.5 py-2 text-xs sm:text-sm flex items-center justify-between hover:bg-emerald-50 ${active ? 'bg-emerald-50 text-emerald-800 font-semibold' : 'text-slate-700'}">
+            <span class="truncate">${escapeHTML(name)}</span>
+            ${active ? '<i data-lucide="check" class="w-4 h-4 text-emerald-700"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function to24h(hr, min, ampm) {
+      if (!hr) return '';
+      let h = Number(hr);
+      if (ampm === 'PM' && h !== 12) h += 12;
+      if (ampm === 'AM' && h === 12) h = 0;
+      return `${String(h).padStart(2, '0')}:${min || '00'}`;
+    }
+
+    function from24h(time24) {
+      if (!time24) return { hr: '', min: '00', ampm: 'AM' };
+      const [hhRaw, mmRaw] = time24.split(':').map(Number);
+      const ampm = hhRaw >= 12 ? 'PM' : 'AM';
+      const h12 = hhRaw % 12 === 0 ? 12 : hhRaw % 12;
+      const mins = [0, 15, 30, 45];
+      const nearest = mins.reduce((a, b) => Math.abs(b - mmRaw) < Math.abs(a - mmRaw) ? b : a, 0);
+      return { hr: String(h12).padStart(2, '0'), min: String(nearest).padStart(2, '0'), ampm };
+    }
+
+    function format12h(dateStr, time24) {
+      if (!dateStr) return '';
+      if (!time24) return `${dateStr} (All-day)`;
+      const [hh, mm] = time24.split(':').map(Number);
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      const h12 = hh % 12 === 0 ? 12 : hh % 12;
+      return `${dateStr}, ${String(h12).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${ampm}`;
+    }
+
+    function normalizeSyncUrl(val) {
+      const v = (val || '').trim();
+      if (!v) return '';
+      if (/^https?:\/\//i.test(v)) return v;
+      return `https://script.google.com/macros/s/${v}/exec`;
+    }
+
+    function repeatLabel(rep) {
+      if (rep === 'daily') return 'Daily';
+      if (rep === 'weekly') return 'Weekly';
+      if (rep === 'monthly') return 'Monthly';
+      return '';
+    }
+
+    function addNotification(title, body, taskId) {
+      if (!store) return;
+      if (!Array.isArray(store.notifications)) store.notifications = [];
+      store.notifications.unshift({
+        id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        body,
+        workspace: store.activeWorkspace,
+        taskId: taskId || null,
+        time: nowISO(),
+        read: false
+      });
+      if (store.notifications.length > 50) store.notifications = store.notifications.slice(0, 50);
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const listEl = document.getElementById('notif-list');
+      const badgeEl = document.getElementById('notif-badge');
+      if (!listEl || !badgeEl || !store) return;
+      const items = store.notifications || [];
+      const unread = items.filter(n => !n.read).length;
+      if (unread > 0) {
+        badgeEl.textContent = unread > 99 ? '99+' : String(unread);
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+      if (!items.length) {
+        listEl.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">No notifications yet.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(n => `
+        <button type="button" data-notif-id="${n.id}" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 flex items-start gap-2 ${n.read ? 'opacity-70' : 'bg-emerald-50/40'}">
+          <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.read ? 'bg-slate-300' : 'bg-emerald-600'}"></span>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(n.title)}</p>
+            ${n.body ? `<p class="text-[11px] text-slate-600 truncate">${escapeHTML(n.body)}</p>` : ''}
+            <p class="text-[10px] text-slate-400 mt-0.5">${escapeHTML(n.workspace || '')} &bull; ${new Date(n.time).toLocaleString()}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function gcalLink(t) {
+      const t24 = t.reminderTime || '09:00';
+      const s = new Date(`${t.reminderDate}T${t24}:00`);
+      const e = new Date(s.getTime() + 30 * 60000);
+      const fmt = d => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const u = new URL('https://calendar.google.com/calendar/render');
+      u.searchParams.set('action', 'TEMPLATE');
+      u.searchParams.set('text', `[${store.activeWorkspace}] ${t.title}`);
+      u.searchParams.set('dates', `${fmt(s)}/${fmt(e)}`);
+      if (t.notes) u.searchParams.set('details', t.notes);
+      if (store.syncEmail) u.searchParams.set('add', store.syncEmail);
+      return u.toString();
+    }
+
+    function renderFormSelects() {
+      const fStatus = document.getElementById('f-status');
+      const fltOwner = document.getElementById('filter-owner');
+      const cOwner = document.getElementById('c-owner');
+      const vOwner = document.getElementById('v-owner');
+      const dl = document.getElementById('presets-dl');
+
+      const prevFStatus = fStatus.value;
+      const prevFltOwner = fltOwner.value;
+
+      fStatus.innerHTML = ws.statuses.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+      if (ws.statuses.includes(prevFStatus)) fStatus.value = prevFStatus;
+
+      fltOwner.innerHTML = '<option value="ALL">All Team</option>' + ws.team.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
+      if (prevFltOwner && (prevFltOwner === 'ALL' || ws.team.includes(prevFltOwner))) fltOwner.value = prevFltOwner;
+
+      const teamOpts = ws.team.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
+      cOwner.innerHTML = teamOpts;
+      vOwner.innerHTML = teamOpts;
+      dl.innerHTML = ws.presets.map(p => `<option value="${escapeHTML(p)}"></option>`).join('');
+
+      const picker = document.getElementById('f-owners-picker');
+      picker.innerHTML = ws.team.map(name => {
+        const idx = formOwners.indexOf(name);
+        const selected = idx !== -1;
+        return `<button type="button" data-pick-owner="${escapeHTML(name)}" class="px-2 py-0.5 sm:py-1 rounded-full text-[11px] font-medium border ${selected ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-slate-50 text-slate-700 border-slate-200'}">${selected ? `${idx + 1}. ` : ''}${escapeHTML(name)}</button>`;
+      }).join('');
+
+      const pills = document.getElementById('filter-status-pills');
+      pills.innerHTML = ['ALL', ...ws.statuses].map(st => {
+        const act = filterStatus === st;
+        return `<button type="button" data-fstatus="${escapeHTML(st)}" class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-medium border ${act ? 'theme-btn text-white border-transparent' : 'bg-white text-slate-700 border-slate-200'}">${st === 'ALL' ? 'All' : escapeHTML(st)}</button>`;
+      }).join('');
+    }
+
+    function renderEditOwnersPicker() {
+      const picker = document.getElementById('e-owners-picker');
+      picker.innerHTML = ws.team.map(name => {
+        const idx = editOwners.indexOf(name);
+        const selected = idx !== -1;
+        return `<button type="button" data-edit-owner="${escapeHTML(name)}" class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${selected ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-slate-50 text-slate-700 border-slate-200'}">${selected ? `${idx + 1}. ` : ''}${escapeHTML(name)}</button>`;
+      }).join('');
+    }
+
+    function openEditTaskModal(id) {
+      const t = ws.work.find(w => w.id === id);
+      if (!t) return;
+      editingTaskId = id;
+      editOwners = [...(t.owners || [])];
+      document.getElementById('e-title').value = t.title || '';
+      const eStatus = document.getElementById('e-status');
+      eStatus.innerHTML = ws.statuses.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+      if (!ws.statuses.includes(t.status)) eStatus.innerHTML += `<option value="${escapeHTML(t.status)}">${escapeHTML(t.status)}</option>`;
+      eStatus.value = t.status;
+      document.getElementById('e-notes').value = t.notes || '';
+      document.getElementById('e-start').value = t.startDate || '';
+      document.getElementById('e-finish').value = t.finishDate || '';
+      document.getElementById('e-rem-date').value = t.reminderDate || '';
+      const rParts = from24h(t.reminderTime);
+      document.getElementById('e-rem-hr').value = rParts.hr;
+      document.getElementById('e-rem-min').value = rParts.min;
+      document.getElementById('e-rem-ampm').value = rParts.ampm;
+      document.getElementById('e-rem-repeat').value = t.reminderRepeat || 'once';
+      renderEditOwnersPicker();
+      const modal = document.getElementById('edit-task-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function statusBadge(st) {
+      if (st === 'Completed') return 'bg-emerald-100 text-emerald-800';
+      if (st === 'Pending Processing') return 'bg-sky-100 text-sky-800';
+      if (st === 'Pending') return 'bg-amber-100 text-amber-800';
+      return 'bg-slate-100 text-slate-800';
+    }
+
+    function updateKPIs() {
+      const top = ws.work.filter(w => !w.deleted && !w.parent);
+      document.getElementById('kpi-active').textContent = top.filter(w => w.status !== 'Completed').length;
+      document.getElementById('kpi-completed').textContent = top.filter(w => w.status === 'Completed').length;
+      document.getElementById('kpi-calls').textContent = ws.calls.filter(c => !c.deleted && !c.done).length;
+      document.getElementById('kpi-visits').textContent = ws.visits.filter(v => !v.deleted && !v.done).length;
+    }
+
+    function renderWork() {
+      updateKPIs();
+      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+      const fo = document.getElementById('filter-owner').value;
+
+      const matched = ws.work.filter(w => {
+        if (w.deleted || w.parent) return false;
+        if (filterStatus !== 'ALL' && w.status !== filterStatus) return false;
+        if (fo !== 'ALL' && !(w.owners || []).includes(fo)) return false;
+        if (q && !`${w.title} ${w.notes} ${(w.owners || []).join(' ')}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const activeItems = filterStatus === 'Completed' ? [] : matched.filter(w => w.status !== 'Completed');
+      const compItems = matched.filter(w => w.status === 'Completed');
+
+      const compDrawer = document.getElementById('completed-drawer');
+      const compList = document.getElementById('completed-list');
+      if (compItems.length > 0 && (filterStatus === 'ALL' || filterStatus === 'Completed')) {
+        compDrawer.classList.remove('hidden');
+        document.getElementById('comp-count').textContent = String(compItems.length);
+        const show = filterStatus === 'Completed' ? true : compExpanded;
+        compList.classList.toggle('hidden', !show);
+        document.getElementById('comp-chevron').style.transform = show ? 'rotate(90deg)' : 'rotate(0deg)';
+        compList.innerHTML = compItems.map(w => `
+          <div class="px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" data-act="reopen" data-id="${w.id}" class="text-emerald-700 hover:text-amber-600 shrink-0" title="Reopen"><i data-lucide="check" class="w-4 h-4"></i></button>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm text-slate-500 line-through truncate">${escapeHTML(w.title)}</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400">Completed: ${(w.completedAt || '').split('T')[0]} &bull; ${(w.owners || []).map((o, i) => `${i + 1}. ${escapeHTML(o)}`).join(', ')}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-act="edit" data-id="${w.id}" class="p-1 text-slate-400 hover:text-emerald-700" title="Edit / Reschedule"><i data-lucide="pencil" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></button>
+              <button type="button" data-act="del" data-id="${w.id}" class="p-1 text-slate-400 hover:text-rose-600" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        compDrawer.classList.add('hidden');
+      }
+
+      const grid = document.getElementById('work-grid');
+      if (filterStatus === 'Completed') {
+        grid.innerHTML = '';
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+      if (activeItems.length === 0) {
+        grid.innerHTML = '<div class="md:col-span-2 bg-white rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">No active tasks in this view.</div>';
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = activeItems.map(w => {
+        const subs = ws.work.filter(s => !s.deleted && s.parent === w.id);
+        return `
+          <article class="bg-white rounded-xl border border-slate-200 p-2.5 sm:p-3.5 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
+                  <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] font-semibold ${statusBadge(w.status)}">${escapeHTML(w.status)}</span>
+                  ${w.reminderDate ? `<a href="${gcalLink(w)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-semibold"><i data-lucide="bell" class="w-3 h-3"></i>${format12h(w.reminderDate, w.reminderTime)}${repeatLabel(w.reminderRepeat) ? ' &bull; ' + repeatLabel(w.reminderRepeat) : ''}</a>` : ''}
+                </div>
+                <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${escapeHTML(w.title)}</h3>
+                ${w.notes ? `<p class="text-[11px] sm:text-xs text-slate-600">${escapeHTML(w.notes)}</p>` : ''}
+                ${(w.owners && w.owners.length) ? `<p class="text-[11px] font-medium text-emerald-800">${w.owners.map((o, i) => `${i + 1}. ${escapeHTML(o)}`).join('  ')}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" data-act="edit" data-id="${w.id}" class="p-1 text-slate-400 hover:text-emerald-700" title="Edit / Reschedule"><i data-lucide="pencil" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></button>
+                <button type="button" data-act="del" data-id="${w.id}" class="p-1 text-slate-400 hover:text-rose-600" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></button>
+              </div>
+            </div>
+
+            ${w.photo ? `<img src="${w.photo}" data-lightbox="${w.photo}" alt="Task photo" class="w-full h-28 sm:h-32 object-cover rounded-lg border border-slate-200 cursor-pointer" />` : ''}
+            ${w.audio ? `<audio controls src="${w.audio}" class="w-full h-8"></audio>` : ''}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px] sm:text-xs">
+              <select data-act="status" data-id="${w.id}" class="px-2 py-1 rounded border border-slate-200 font-semibold bg-white text-[11px] sm:text-xs">
+                ${ws.statuses.map(st => `<option value="${escapeHTML(st)}" ${w.status === st ? 'selected' : ''}>${escapeHTML(st)}</option>`).join('')}
+              </select>
+              <span class="text-[10px] sm:text-[11px] text-slate-500">${w.startDate || ''} ${w.finishDate ? '→ ' + w.finishDate : ''}</span>
+            </div>
+
+            <!-- 1-Level Subtasks -->
+            <div class="ml-2 sm:ml-3 pl-2 sm:pl-2.5 border-l-2 border-emerald-200 space-y-1">
+              ${subs.map(s => `
+                <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs bg-slate-50 px-2 py-1 rounded">
+                  <label class="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer">
+                    <input type="checkbox" data-subtoggle="${s.id}" ${s.status === 'Completed' ? 'checked' : ''} class="rounded text-emerald-700" />
+                    <span class="truncate ${s.status === 'Completed' ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHTML(s.title)}</span>
+                  </label>
+                  <button type="button" data-subdel="${s.id}" class="text-slate-400 hover:text-rose-600"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                </div>
+              `).join('')}
+              <div class="flex gap-1">
+                <input type="text" data-subinp="${w.id}" placeholder="+ Subtask..." class="flex-1 px-2 py-1 text-[11px] sm:text-xs border border-slate-200 rounded" />
+                <button type="button" data-subadd="${w.id}" class="px-2 py-1 bg-emerald-50 text-emerald-800 text-[11px] sm:text-xs font-semibold rounded border border-emerald-200">Add</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCallsAndVisits() {
+      updateKPIs();
+      const cg = document.getElementById('calls-grid');
+      const activeCalls = ws.calls.filter(c => !c.deleted);
+      cg.innerHTML = activeCalls.length ? activeCalls.map(c => `
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 sm:p-3.5 shadow-sm flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-bold ${c.done ? 'line-through text-slate-400' : 'text-slate-900'} truncate">${escapeHTML(c.title)}</p>
+            <p class="text-[11px] sm:text-xs text-slate-600">${c.date || ''} ${c.time || ''} &bull; ${escapeHTML(c.owner || '')} ${c.notes ? '— ' + escapeHTML(c.notes) : ''}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" data-call-toggle="${c.id}" class="px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded ${c.done ? 'bg-slate-100 text-slate-700' : 'theme-btn text-white'}">${c.done ? 'Undo' : 'Done'}</button>
+            <button type="button" data-call-del="${c.id}" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></button>
+          </div>
+        </div>
+      `).join('') : '<div class="md:col-span-2 bg-white rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">No calls scheduled.</div>';
+
+      const vg = document.getElementById('visits-grid');
+      const activeVisits = ws.visits.filter(v => !v.deleted);
+      vg.innerHTML = activeVisits.length ? activeVisits.map(v => `
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 sm:p-3.5 shadow-sm flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-bold ${v.done ? 'line-through text-slate-400' : 'text-slate-900'} truncate">${escapeHTML(v.title)}</p>
+            <p class="text-[11px] sm:text-xs text-slate-600">${v.date || ''} ${v.time || ''} &bull; ${escapeHTML(v.owner || '')} ${v.notes ? '— ' + escapeHTML(v.notes) : ''}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" data-visit-toggle="${v.id}" class="px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded ${v.done ? 'bg-slate-100 text-slate-700' : 'theme-btn text-white'}">${v.done ? 'Undo' : 'Visited'}</button>
+            <button type="button" data-visit-del="${v.id}" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></button>
+          </div>
+        </div>
+      `).join('') : '<div class="md:col-span-2 bg-white rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">No visits scheduled.</div>';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateSyncUI() {
+      const dot = document.getElementById('sync-dot');
+      const lbl = document.getElementById('sync-label');
+      if (!navigator.onLine) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        lbl.textContent = 'Offline';
+      } else if (!store.syncUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-300 shrink-0';
+        lbl.textContent = 'Local';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-300 shrink-0';
+        lbl.textContent = 'Synced';
+      }
+    }
+
+    function mergeById(localArr, remoteArr) {
+      const map = new Map((localArr || []).map(x => [x.id, x]));
+      (remoteArr || []).forEach(r => {
+        const cur = map.get(r.id);
+        if (!cur || !cur.updatedAt || (r.updatedAt && r.updatedAt >= cur.updatedAt)) {
+          map.set(r.id, r);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function isUserInteracting() {
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
+        return true;
+      }
+      const sOpen = !document.getElementById('settings-modal').classList.contains('hidden');
+      const eOpen = !document.getElementById('edit-task-modal').classList.contains('hidden');
+      return sOpen || eOpen;
+    }
+
+    function flushPendingSyncRender() {
+      if (!pendingSyncRender) return;
+      pendingSyncRender = false;
+      applyAppearance();
+      renderFormSelects();
+      renderWork();
+      renderCallsAndVisits();
+    }
+
+    async function runDeltaSync(silent) {
+      if (!store.syncUrl || !navigator.onLine) {
+        if (!silent) toast('Add Sync URL in Settings to sync.');
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      if (!silent) document.getElementById('sync-label').textContent = 'Syncing...';
+      try {
+        const res = await fetch(store.syncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ syncEmail: store.syncEmail || '', fullStore: store })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.fullStore && data.fullStore.workspaces) {
+          const r = data.fullStore;
+          if (r.settingsUpdatedAt && r.settingsUpdatedAt > (store.settingsUpdatedAt || '')) {
+            if (r.appTitle) store.appTitle = r.appTitle;
+            if (r.themeColor) store.themeColor = r.themeColor;
+            if (r.appIcon !== undefined) store.appIcon = r.appIcon;
+            if (r.tabLabels) store.tabLabels = r.tabLabels;
+            if (r.auth && r.auth.userId) store.auth = r.auth;
+            if (Array.isArray(r.workspaceOrder)) store.workspaceOrder = r.workspaceOrder;
+            if (r.activeWorkspace && r.workspaces[r.activeWorkspace] && !store.settingsUpdatedAt) {
+              store.activeWorkspace = r.activeWorkspace;
+            }
+            store.settingsUpdatedAt = r.settingsUpdatedAt;
+          }
+          Object.keys(r.workspaces).forEach(k => {
+            const rw = r.workspaces[k];
+            const lw = store.workspaces[k] || defaultWorkspace(k);
+            lw.work = mergeById(lw.work, rw.work);
+            lw.calls = mergeById(lw.calls, rw.calls);
+            lw.visits = mergeById(lw.visits, rw.visits);
+            if (Array.isArray(rw.team)) lw.team = rw.team;
+            if (Array.isArray(rw.statuses)) lw.statuses = rw.statuses;
+            if (Array.isArray(rw.presets)) lw.presets = rw.presets;
+            store.workspaces[k] = lw;
+          });
+          ws = store.workspaces[store.activeWorkspace] || ws;
+          saveStore(true);
+
+          if (silent && isUserInteracting()) {
+            pendingSyncRender = true;
+          } else {
+            applyAppearance();
+            renderFormSelects();
+            renderWork();
+            renderCallsAndVisits();
+          }
+        }
+        updateSyncUI();
+        if (!silent) toast('Synced across devices!');
+      } catch (err) {
+        updateSyncUI();
+        if (!silent) toast('Sync failed — saved locally.');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playChime() {
+      try {
+        const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx = ctx;
+        if (ctx.state === 'suspended') ctx.resume();
+        [0, 0.35, 0.7].forEach((offset, idx) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = idx === 2 ? 1046 : 880;
+          g.gain.value = 0.18;
+          o.connect(g); g.connect(ctx.destination);
+          o.start(ctx.currentTime + offset);
+          o.stop(ctx.currentTime + offset + 0.25);
+        });
+      } catch (e) {}
+    }
+
+    function triggerVibration2s() {
+      if (navigator && typeof navigator.vibrate === 'function') {
+        try { navigator.vibrate([500, 150, 500, 150, 700]); } catch (e) {}
+      }
+    }
+
+    async function fireBrowserNotification(title, body) {
+      if (!window.Notification || Notification.permission !== 'granted') return;
+      const opts = { body, vibrate: [500, 150, 500, 150, 700], requireInteraction: true, tag: 'str-erp-rem-' + Date.now() };
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, opts);
+            return;
+          }
+        }
+      } catch (e) {}
+      try { new Notification(title, opts); } catch (e) {}
+    }
+
+    function advanceRecurringDate(dateStr, time24, repeat) {
+      const base = new Date(`${dateStr}T${time24 || '09:00'}:00`);
+      const now = new Date();
+      if (isNaN(base.getTime())) return dateStr;
+      while (base <= now) {
+        if (repeat === 'daily') base.setDate(base.getDate() + 1);
+        else if (repeat === 'weekly') base.setDate(base.getDate() + 7);
+        else if (repeat === 'monthly') base.setMonth(base.getMonth() + 1);
+        else break;
+      }
+      const y = base.getFullYear();
+      const m = String(base.getMonth() + 1).padStart(2, '0');
+      const d = String(base.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function showReminderPopup(id, title, timeLabel) {
+      activeRemId = id;
+      document.getElementById('rem-modal-title').textContent = title;
+      document.getElementById('rem-modal-time').textContent = timeLabel;
+      document.getElementById('rem-modal').classList.remove('hidden');
+      document.getElementById('rem-modal').classList.add('flex');
+      addNotification(title, timeLabel || 'Reminder Due', id);
+      triggerVibration2s();
+      playChime();
+      fireBrowserNotification(store.appTitle || 'STR ERP — Tasks Assistant', title + (timeLabel ? ' (' + timeLabel + ')' : ''));
+    }
+
+    function checkDueReminders() {
+      if (!ws) return;
+      const now = new Date();
+      for (const t of ws.work) {
+        if (t.deleted || t.status === 'Completed' || !t.reminderDate || t.reminderFired) continue;
+        const dt = new Date(`${t.reminderDate}T${t.reminderTime || '09:00'}:00`);
+        if (!isNaN(dt.getTime()) && now >= dt) {
+          const firedLabel = format12h(t.reminderDate, t.reminderTime) + (repeatLabel(t.reminderRepeat) ? ` (${repeatLabel(t.reminderRepeat)})` : '');
+          if (t.reminderRepeat && t.reminderRepeat !== 'once') {
+            t.reminderDate = advanceRecurringDate(t.reminderDate, t.reminderTime, t.reminderRepeat);
+            t.reminderFired = false;
+          } else {
+            t.reminderFired = true;
+          }
+          t.updatedAt = nowISO();
+          saveStore();
+          renderWork();
+          showReminderPopup(t.id, t.title, firedLabel);
+          return;
+        }
+      }
+      for (const c of ws.calls) {
+        if (c.deleted || c.done || !c.date || c.reminderFired) continue;
+        const dt = new Date(`${c.date}T${c.time || '10:00'}:00`);
+        if (!isNaN(dt.getTime()) && now >= dt) {
+          c.reminderFired = true;
+          saveStore();
+          showReminderPopup(null, 'Call: ' + c.title, format12h(c.date, c.time || '10:00'));
+          return;
+        }
+      }
+      for (const v of ws.visits) {
+        if (v.deleted || v.done || !v.date || v.reminderFired) continue;
+        const dt = new Date(`${v.date}T${v.time || '10:00'}:00`);
+        if (!isNaN(dt.getTime()) && now >= dt) {
+          v.reminderFired = true;
+          saveStore();
+          showReminderPopup(null, 'Visit: ' + v.title, format12h(v.date, v.time || '10:00'));
+          return;
+        }
+      }
+    }
+
+    function compressImage(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 800;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderEditableList(containerId, items, kind, numbered) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map((n, i) => {
+        const isEditing = editingListItem && editingListItem.kind === kind && editingListItem.index === i;
+        if (isEditing) {
+          return `
+            <div class="flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded border border-emerald-300 text-xs">
+              <input type="text" data-rename-inp="${kind}:${i}" value="${escapeHTML(n)}" class="flex-1 min-w-0 px-1.5 py-0.5 text-xs border border-emerald-400 rounded bg-white" />
+              <button type="button" data-save-rename="${kind}:${i}" class="px-1.5 py-0.5 bg-emerald-700 text-white rounded text-[11px] font-semibold">Save</button>
+              <button type="button" data-cancel-rename="1" class="px-1.5 py-0.5 bg-slate-200 text-slate-700 rounded text-[11px]">Cancel</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex items-center justify-between text-xs bg-slate-50 px-2 py-1 rounded gap-1">
+            <span class="truncate flex-1">${numbered ? `${i + 1}. ` : ''}${escapeHTML(n)}</span>
+            <button type="button" data-up-item="${kind}:${i}" title="Move Up" class="px-1 text-slate-600 hover:text-slate-900 ${i === 0 ? 'opacity-30' : ''}">↑</button>
+            <button type="button" data-dn-item="${kind}:${i}" title="Move Down" class="px-1 text-slate-600 hover:text-slate-900 ${i === items.length - 1 ? 'opacity-30' : ''}">↓</button>
+            <button type="button" data-edit-item="${kind}:${i}" title="Rename" class="px-1 text-sky-700 hover:text-sky-900">✎</button>
+            <button type="button" data-del-item="${kind}:${i}" title="Delete" class="px-1 text-rose-600 hover:text-rose-800 font-bold">&times;</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettingsLists() {
+      renderEditableList('list-ws', store.workspaceOrder, 'ws', false);
+      renderEditableList('list-team', ws.team, 'team', true);
+      renderEditableList('list-statuses', ws.statuses, 'status', false);
+      renderEditableList('list-presets', ws.presets, 'preset', false);
+    }
+
+    function polishText() {
+      const raw = document.getElementById('p-input').value.trim();
+      if (!raw) {
+        toast('Please enter text to clean.');
+        return;
+      }
+      let clean = raw.replace(/\bups\b/gi, 'ESS').replace(/\s+/g, ' ').trim();
+      clean = clean.charAt(0).toUpperCase() + clean.slice(1);
+      if (!/[.!?]$/.test(clean)) clean += '.';
+      document.getElementById('p-output').textContent = `${store.activeWorkspace} - Update\n${clean}`;
+      document.getElementById('p-output-wrap').classList.remove('hidden');
+      document.getElementById('p-copy-fallback').classList.add('hidden');
+    }
+
+    async function copyPolishedOutput() {
+      const outEl = document.getElementById('p-output');
+      const txt = outEl.textContent.trim();
+      if (!txt) {
+        polishText();
+      }
+      const finalTxt = outEl.textContent.trim();
+      if (!finalTxt) return;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(finalTxt);
+          toast('Copied to clipboard!');
+          return;
+        } catch (e) {}
+      }
+      const box = document.getElementById('p-copy-box');
+      box.value = finalTxt;
+      document.getElementById('p-copy-fallback').classList.remove('hidden');
+      box.focus();
+      box.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      toast(ok ? 'Copied to clipboard!' : 'Select & copy the text below.');
+    }
+
+    async function init() {
+      store = await loadStore();
+      ws = store.workspaces[store.activeWorkspace];
+      applyAppearance();
+      document.getElementById('f-start').value = todayISO();
+      document.getElementById('c-date').value = todayISO();
+      document.getElementById('v-date').value = todayISO();
+      restoreDraftInputs();
+
+      try {
+        if (sessionStorage.getItem('erp_logged_in') === '1') {
+          document.getElementById('login-screen').classList.add('hidden');
+        }
+      } catch (e) {}
+
+      ['f-title', 'f-notes', 'p-input'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', saveDraftInputs);
+        el.addEventListener('blur', () => setTimeout(() => { if (!isUserInteracting()) flushPendingSyncRender(); }, 150));
+      });
+
+      document.getElementById('btn-toggle-login-pwd').addEventListener('click', () => {
+        const pwdInp = document.getElementById('login-pwd');
+        const eyeIcon = document.getElementById('login-pwd-eye');
+        const show = pwdInp.type === 'password';
+        pwdInp.type = show ? 'text' : 'password';
+        eyeIcon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('login-form').addEventListener('submit', e => {
+        e.preventDefault();
+        unlockAudio();
+        const u = document.getElementById('login-uid').value.trim();
+        const p = document.getElementById('login-pwd').value;
+        if (u === store.auth.userId && p === store.auth.password) {
+          document.getElementById('login-screen').classList.add('hidden');
+          document.getElementById('login-error').classList.add('hidden');
+          try { sessionStorage.setItem('erp_logged_in', '1'); } catch (err) {}
+          checkDueReminders();
+        } else {
+          document.getElementById('login-error').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        try { sessionStorage.removeItem('erp_logged_in'); } catch (e) {}
+        document.getElementById('login-screen').classList.remove('hidden');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          ['work', 'calls', 'visits', 'polish'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== activeTab));
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const act = b.dataset.tab === activeTab;
+            b.classList.toggle('border-white', act); b.classList.toggle('text-white', act);
+            b.classList.toggle('border-transparent', !act); b.classList.toggle('text-white/75', !act);
+          });
+        });
+      });
+
+      document.getElementById('btn-polish').addEventListener('click', polishText);
+      document.getElementById('btn-copy-polished').addEventListener('click', copyPolishedOutput);
+
+      const wsDrop = document.getElementById('ws-dropdown');
+      document.getElementById('btn-ws-menu').addEventListener('click', e => { e.stopPropagation(); wsDrop.classList.toggle('hidden'); });
+      document.getElementById('ws-dropdown-list').addEventListener('click', e => {
+        const b = e.target.closest('button[data-ws]');
+        if (!b) return;
+        store.activeWorkspace = b.dataset.ws;
+        ws = store.workspaces[store.activeWorkspace];
+        wsDrop.classList.add('hidden');
+        formOwners = [];
+        filterStatus = 'ALL';
+        saveStore();
+        applyAppearance();
+        renderFormSelects();
+        renderWork();
+        renderCallsAndVisits();
+      });
+      document.addEventListener('click', e => {
+        if (!wsDrop.classList.contains('hidden') && !e.target.closest('#ws-dropdown')) wsDrop.classList.add('hidden');
+      });
+
+      document.getElementById('btn-mobile-add').addEventListener('click', () => {
+        document.querySelector('.tab-btn[data-tab="work"]').click();
+        document.getElementById('work-form-panel').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('f-title').focus();
+      });
+
+      document.getElementById('f-owners-picker').addEventListener('click', e => {
+        const b = e.target.closest('button[data-pick-owner]');
+        if (!b) return;
+        const name = b.dataset.pickOwner;
+        const idx = formOwners.indexOf(name);
+        if (idx === -1) formOwners.push(name);
+        else formOwners.splice(idx, 1);
+        renderFormSelects();
+      });
+
+      document.getElementById('e-owners-picker').addEventListener('click', e => {
+        const b = e.target.closest('button[data-edit-owner]');
+        if (!b) return;
+        const name = b.dataset.editOwner;
+        const idx = editOwners.indexOf(name);
+        if (idx === -1) editOwners.push(name);
+        else editOwners.splice(idx, 1);
+        renderEditOwnersPicker();
+      });
+
+      document.getElementById('btn-dictate-title').addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { toast('Speech recognition not supported in this browser.'); return; }
+        const rec = new SR();
+        rec.lang = document.getElementById('speech-lang').value;
+        rec.onresult = ev => {
+          const txt = ev.results[0][0].transcript;
+          const inp = document.getElementById('f-title');
+          inp.value = inp.value ? `${inp.value} ${txt}` : txt;
+          saveDraftInputs();
+        };
+        rec.start();
+        toast('Listening...');
+      });
+
+      document.getElementById('f-photo').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        pendingPhoto = await compressImage(file);
+        document.getElementById('f-media-badge').textContent = 'Photo attached';
+      });
+
+      document.getElementById('btn-record-audio').addEventListener('click', async () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+          document.getElementById('rec-label').textContent = 'Voice Memo';
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = ev => audioChunks.push(ev.data);
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const r = new FileReader();
+            r.onloadend = () => {
+              pendingAudio = r.result;
+              document.getElementById('f-media-badge').textContent = 'Audio attached';
+            };
+            r.readAsDataURL(blob);
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorder.start();
+          document.getElementById('rec-label').textContent = 'Stop';
+        } catch (err) {
+          toast('Microphone access denied.');
+        }
+      });
+
+      document.getElementById('record-form').addEventListener('submit', e => {
+        e.preventDefault();
+        unlockAudio();
+        const st = document.getElementById('f-status').value;
+        const rDate = document.getElementById('f-rem-date').value;
+        const rTime = to24h(document.getElementById('f-rem-hr').value, document.getElementById('f-rem-min').value, document.getElementById('f-rem-ampm').value);
+        if (rDate && window.Notification && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+        ws.work.unshift({
+          id: 'w_' + Date.now(),
+          parent: null,
+          title: document.getElementById('f-title').value.trim(),
+          notes: document.getElementById('f-notes').value.trim(),
+          owners: formOwners.length ? [...formOwners] : [ws.team[0] || 'Admin'],
+          status: st,
+          startDate: document.getElementById('f-start').value || todayISO(),
+          finishDate: document.getElementById('f-finish').value,
+          reminderDate: rDate,
+          reminderTime: rTime,
+          reminderRepeat: document.getElementById('f-rem-repeat').value || 'once',
+          reminderFired: false,
+          photo: pendingPhoto,
+          audio: pendingAudio,
+          completedAt: st === 'Completed' ? nowISO() : '',
+          updatedAt: nowISO(),
+          deleted: false
+        });
+        formOwners = [];
+        pendingPhoto = '';
+        pendingAudio = '';
+        document.getElementById('f-media-badge').textContent = '';
+        e.target.reset();
+        document.getElementById('f-start').value = todayISO();
+        saveDraftInputs();
+        saveStore();
+        renderFormSelects();
+        renderWork();
+        toast('Task added!');
+      });
+
+      const closeEditModal = () => {
+        document.getElementById('edit-task-modal').classList.add('hidden');
+        document.getElementById('edit-task-modal').classList.remove('flex');
+        editingTaskId = null;
+        flushPendingSyncRender();
+      };
+      document.getElementById('btn-close-edit-task').addEventListener('click', closeEditModal);
+      document.getElementById('btn-cancel-edit-task').addEventListener('click', closeEditModal);
+      document.getElementById('edit-task-form').addEventListener('submit', e => {
+        e.preventDefault();
+        unlockAudio();
+        const t = ws.work.find(w => w.id === editingTaskId);
+        if (!t) return closeEditModal();
+        const newStatus = document.getElementById('e-status').value;
+        const newRemDate = document.getElementById('e-rem-date').value;
+        const newRemTime = to24h(document.getElementById('e-rem-hr').value, document.getElementById('e-rem-min').value, document.getElementById('e-rem-ampm').value);
+        if (newRemDate !== t.reminderDate || newRemTime !== t.reminderTime) {
+          t.reminderFired = false;
+        }
+        if (newRemDate && window.Notification && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+        t.title = document.getElementById('e-title').value.trim() || t.title;
+        t.status = newStatus;
+        t.owners = editOwners.length ? [...editOwners] : [ws.team[0] || 'Admin'];
+        t.notes = document.getElementById('e-notes').value.trim();
+        t.startDate = document.getElementById('e-start').value || t.startDate;
+        t.finishDate = document.getElementById('e-finish').value;
+        t.reminderDate = newRemDate;
+        t.reminderTime = newRemTime;
+        t.reminderRepeat = document.getElementById('e-rem-repeat').value || 'once';
+        t.completedAt = newStatus === 'Completed' ? (t.completedAt || nowISO()) : '';
+        t.updatedAt = nowISO();
+        saveStore();
+        closeEditModal();
+        renderWork();
+        toast('Task updated!');
+      });
+
+      document.getElementById('filter-search').addEventListener('input', renderWork);
+      document.getElementById('filter-owner').addEventListener('change', renderWork);
+      document.getElementById('filter-status-pills').addEventListener('click', e => {
+        const b = e.target.closest('button[data-fstatus]');
+        if (!b) return;
+        filterStatus = b.dataset.fstatus;
+        renderFormSelects();
+        renderWork();
+      });
+
+      document.getElementById('btn-toggle-completed').addEventListener('click', () => {
+        compExpanded = !compExpanded;
+        renderWork();
+      });
+
+      const handleWorkClick = e => {
+        const img = e.target.closest('img[data-lightbox]');
+        if (img) {
+          document.getElementById('lightbox-img').src = img.dataset.lightbox;
+          document.getElementById('lightbox-modal').classList.remove('hidden');
+          document.getElementById('lightbox-modal').classList.add('flex');
+          return;
+        }
+        const editBtn = e.target.closest('button[data-act="edit"]');
+        if (editBtn) {
+          openEditTaskModal(editBtn.dataset.id);
+          return;
+        }
+        const del = e.target.closest('button[data-act="del"]');
+        if (del) {
+          const ts = nowISO();
+          ws.work.forEach(w => { if (w.id === del.dataset.id || w.parent === del.dataset.id) { w.deleted = true; w.updatedAt = ts; } });
+          saveStore(); renderWork(); return;
+        }
+        const reopen = e.target.closest('button[data-act="reopen"]');
+        if (reopen) {
+          const item = ws.work.find(w => w.id === reopen.dataset.id);
+          if (item) { item.status = 'Pending'; item.completedAt = ''; item.updatedAt = nowISO(); saveStore(); renderWork(); }
+          return;
+        }
+        const subAdd = e.target.closest('button[data-subadd]');
+        if (subAdd) {
+          const pid = subAdd.dataset.subadd;
+          const inp = document.querySelector(`input[data-subinp="${pid}"]`);
+          const title = inp ? inp.value.trim() : '';
+          if (!title) return;
+          ws.work.push({ id: 's_' + Date.now(), parent: pid, title, notes: '', owners: [], status: 'Pending', startDate: todayISO(), finishDate: '', reminderDate: '', reminderTime: '', reminderFired: false, photo: '', audio: '', completedAt: '', updatedAt: nowISO(), deleted: false });
+          saveStore(); renderWork(); return;
+        }
+        const subDel = e.target.closest('button[data-subdel]');
+        if (subDel) {
+          const s = ws.work.find(w => w.id === subDel.dataset.subdel);
+          if (s) { s.deleted = true; s.updatedAt = nowISO(); saveStore(); renderWork(); }
+        }
+      };
+      document.getElementById('work-grid').addEventListener('click', handleWorkClick);
+      document.getElementById('completed-list').addEventListener('click', handleWorkClick);
+      document.getElementById('work-grid').addEventListener('change', e => {
+        const stSel = e.target.closest('select[data-act="status"]');
+        if (stSel) {
+          const item = ws.work.find(w => w.id === stSel.dataset.id);
+          if (item) {
+            item.status = stSel.value;
+            item.completedAt = item.status === 'Completed' ? nowISO() : '';
+            item.updatedAt = nowISO();
+            saveStore(); renderWork();
+          }
+          return;
+        }
+        const subChk = e.target.closest('input[data-subtoggle]');
+        if (subChk) {
+          const s = ws.work.find(w => w.id === subChk.dataset.subtoggle);
+          if (s) {
+            s.status = subChk.checked ? 'Completed' : 'Pending';
+            s.completedAt = subChk.checked ? nowISO() : '';
+            s.updatedAt = nowISO();
+            saveStore(); renderWork();
+          }
+        }
+      });
+
+      document.getElementById('call-form').addEventListener('submit', e => {
+        e.preventDefault();
+        unlockAudio();
+        if (window.Notification && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+        ws.calls.unshift({ id: 'c_' + Date.now(), title: document.getElementById('c-title').value.trim(), notes: document.getElementById('c-notes').value.trim(), date: document.getElementById('c-date').value, time: document.getElementById('c-time').value, owner: document.getElementById('c-owner').value, done: false, reminderFired: false, updatedAt: nowISO(), deleted: false });
+        e.target.reset(); document.getElementById('c-date').value = todayISO();
+        saveStore(); renderCallsAndVisits(); toast('Call added!');
+      });
+      document.getElementById('calls-grid').addEventListener('click', e => {
+        const t = e.target.closest('button[data-call-toggle]');
+        if (t) { const c = ws.calls.find(x => x.id === t.dataset.callToggle); if (c) { c.done = !c.done; c.updatedAt = nowISO(); saveStore(); renderCallsAndVisits(); } return; }
+        const d = e.target.closest('button[data-call-del]');
+        if (d) { const c = ws.calls.find(x => x.id === d.dataset.callDel); if (c) { c.deleted = true; c.updatedAt = nowISO(); saveStore(); renderCallsAndVisits(); } }
+      });
+
+      document.getElementById('visit-form').addEventListener('submit', e => {
+        e.preventDefault();
+        unlockAudio();
+        if (window.Notification && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+        ws.visits.unshift({ id: 'v_' + Date.now(), title: document.getElementById('v-title').value.trim(), notes: document.getElementById('v-notes').value.trim(), date: document.getElementById('v-date').value, time: document.getElementById('v-time').value, owner: document.getElementById('v-owner').value, done: false, reminderFired: false, updatedAt: nowISO(), deleted: false });
+        e.target.reset(); document.getElementById('v-date').value = todayISO();
+        saveStore(); renderCallsAndVisits(); toast('Visit added!');
+      });
+      document.getElementById('visits-grid').addEventListener('click', e => {
+        const t = e.target.closest('button[data-visit-toggle]');
+        if (t) { const v = ws.visits.find(x => x.id === t.dataset.visitToggle); if (v) { v.done = !v.done; v.updatedAt = nowISO(); saveStore(); renderCallsAndVisits(); } return; }
+        const d = e.target.closest('button[data-visit-del]');
+        if (d) { const v = ws.visits.find(x => x.id === d.dataset.visitDel); if (v) { v.deleted = true; v.updatedAt = nowISO(); saveStore(); renderCallsAndVisits(); } }
+      });
+
+      const sModal = document.getElementById('settings-modal');
+      const openSettings = () => {
+        editingListItem = null;
+        document.getElementById('s-title').value = store.appTitle || 'STR ERP — Tasks Assistant';
+        document.getElementById('s-color').value = store.themeColor || '#059669';
+        document.getElementById('s-uid').value = store.auth.userId;
+        document.getElementById('s-pwd').value = store.auth.password;
+        document.getElementById('s-tab-work').value = store.tabLabels.work || 'Work / Tasks';
+        document.getElementById('s-tab-calls').value = store.tabLabels.calls || "Tomorrow's Calls";
+        document.getElementById('s-tab-visits').value = store.tabLabels.visits || 'Scheduled Visits';
+        document.getElementById('s-tab-polish').value = store.tabLabels.polish || 'Text Polisher';
+        document.getElementById('s-sync-email').value = store.syncEmail || 'sivasakthi.ssepl@gmail.com';
+        document.getElementById('s-sync-url').value = store.syncUrl || '';
+        renderSettingsLists();
+        sModal.classList.remove('hidden'); sModal.classList.add('flex');
+      };
+      const closeSettings = () => {
+        editingListItem = null;
+        sModal.classList.add('hidden'); sModal.classList.remove('flex');
+        flushPendingSyncRender();
+      };
+      document.getElementById('btn-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+      document.getElementById('s-icon-file').addEventListener('change', async e => {
+        if (e.target.files[0]) { store.appIcon = await compressImage(e.target.files[0]); store.settingsUpdatedAt = nowISO(); saveStore(); applyAppearance(); }
+      });
+      document.getElementById('settings-app-form').addEventListener('submit', e => {
+        e.preventDefault();
+        store.appTitle = document.getElementById('s-title').value.trim() || 'STR ERP — Tasks Assistant';
+        store.themeColor = document.getElementById('s-color').value || '#059669';
+        store.auth = { userId: document.getElementById('s-uid').value.trim() || 'admin', password: document.getElementById('s-pwd').value || '1234' };
+        store.tabLabels = {
+          work: document.getElementById('s-tab-work').value.trim() || 'Work / Tasks',
+          calls: document.getElementById('s-tab-calls').value.trim() || "Tomorrow's Calls",
+          visits: document.getElementById('s-tab-visits').value.trim() || 'Scheduled Visits',
+          polish: document.getElementById('s-tab-polish').value.trim() || 'Text Polisher'
+        };
+        store.settingsUpdatedAt = nowISO();
+        saveStore(); applyAppearance(); toast('Settings saved!');
+      });
+      document.getElementById('settings-sync-form').addEventListener('submit', e => {
+        e.preventDefault();
+        store.syncEmail = document.getElementById('s-sync-email').value.trim();
+        store.syncUrl = normalizeSyncUrl(document.getElementById('s-sync-url').value);
+        document.getElementById('s-sync-url').value = store.syncUrl;
+        store.settingsUpdatedAt = nowISO();
+        saveStore();
+        addNotification('Sync Profile Updated', `${store.syncEmail || 'Custom Script'} connected`, null);
+        toast('Sync settings saved!');
+        if (store.syncUrl) runDeltaSync(false);
+      });
+      document.getElementById('btn-sync-now').addEventListener('click', () => runDeltaSync(false));
+      document.getElementById('btn-sync-status').addEventListener('click', openSettings);
+      document.getElementById('btn-export-backup').addEventListener('click', () => {
+        store.workspaces[store.activeWorkspace] = ws;
+        const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `STR_ERP_Backup_${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast('Full backup downloaded!');
+      });
+      document.getElementById('inp-import-backup').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !parsed.workspaces) { toast('Invalid backup file.'); return; }
+            store = parsed;
+            if (!store.workspaceOrder || !store.workspaceOrder.length) store.workspaceOrder = Object.keys(store.workspaces);
+            if (!store.workspaces[store.activeWorkspace]) store.activeWorkspace = store.workspaceOrder[0];
+            ws = store.workspaces[store.activeWorkspace];
+            saveStore();
+            applyAppearance();
+            renderFormSelects();
+            renderWork();
+            renderCallsAndVisits();
+            renderSettingsLists();
+            toast('Backup restored successfully!');
+          } catch (err) {
+            toast('Could not read backup file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btn-enable-notif').addEventListener('click', async () => {
+        unlockAudio();
+        if (!window.Notification) return toast('Notifications not supported in this browser.');
+        const p = await Notification.requestPermission();
+        toast(p === 'granted' ? 'Alerts enabled!' : 'Permission denied — allow in browser site settings.');
+      });
+      document.getElementById('btn-test-notif').addEventListener('click', async () => {
+        unlockAudio();
+        if (window.Notification && Notification.permission === 'default') {
+          await Notification.requestPermission();
+        }
+        showReminderPopup(null, 'Test Reminder — STR ERP', '2s Vibrate + Sound Active');
+      });
+
+      document.getElementById('btn-add-ws').addEventListener('click', () => {
+        const v = document.getElementById('add-ws-inp').value.trim();
+        if (!v || store.workspaces[v]) return;
+        store.workspaceOrder.push(v); store.workspaces[v] = defaultWorkspace(v);
+        document.getElementById('add-ws-inp').value = '';
+        saveStore(); applyAppearance(); renderSettingsLists();
+      });
+      document.getElementById('btn-add-team').addEventListener('click', () => {
+        const v = document.getElementById('add-team-inp').value.trim();
+        if (!v || ws.team.includes(v)) return;
+        ws.team.push(v); document.getElementById('add-team-inp').value = '';
+        saveStore(); renderFormSelects(); renderSettingsLists();
+      });
+      document.getElementById('btn-add-status').addEventListener('click', () => {
+        const v = document.getElementById('add-status-inp').value.trim();
+        if (!v || ws.statuses.includes(v)) return;
+        ws.statuses.push(v); document.getElementById('add-status-inp').value = '';
+        saveStore(); renderFormSelects(); renderSettingsLists();
+      });
+      document.getElementById('btn-add-preset').addEventListener('click', () => {
+        const v = document.getElementById('add-preset-inp').value.trim();
+        if (!v || ws.presets.includes(v)) return;
+        ws.presets.push(v); document.getElementById('add-preset-inp').value = '';
+        saveStore(); renderFormSelects(); renderSettingsLists();
+      });
+
+      const getListRef = kind => {
+        if (kind === 'ws') return store.workspaceOrder;
+        if (kind === 'team') return ws.team;
+        if (kind === 'status') return ws.statuses;
+        return ws.presets;
+      };
+
+      sModal.addEventListener('click', e => {
+        const upBtn = e.target.closest('button[data-up-item]');
+        if (upBtn) {
+          const [kind, idxStr] = upBtn.dataset.upItem.split(':');
+          const i = Number(idxStr), arr = getListRef(kind);
+          if (i > 0) {
+            [arr[i], arr[i - 1]] = [arr[i - 1], arr[i]];
+            if (kind === 'ws') store.settingsUpdatedAt = nowISO();
+            saveStore(); applyAppearance(); renderFormSelects(); renderSettingsLists();
+          }
+          return;
+        }
+        const dnBtn = e.target.closest('button[data-dn-item]');
+        if (dnBtn) {
+          const [kind, idxStr] = dnBtn.dataset.dnItem.split(':');
+          const i = Number(idxStr), arr = getListRef(kind);
+          if (i < arr.length - 1) {
+            [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+            if (kind === 'ws') store.settingsUpdatedAt = nowISO();
+            saveStore(); applyAppearance(); renderFormSelects(); renderSettingsLists();
+          }
+          return;
+        }
+        const editBtn = e.target.closest('button[data-edit-item]');
+        if (editBtn) {
+          const [kind, idxStr] = editBtn.dataset.editItem.split(':');
+          editingListItem = { kind, index: Number(idxStr) };
+          renderSettingsLists();
+          const inp = sModal.querySelector(`input[data-rename-inp="${kind}:${idxStr}"]`);
+          if (inp) { inp.focus(); inp.select(); }
+          return;
+        }
+        if (e.target.closest('button[data-cancel-rename]')) {
+          editingListItem = null;
+          renderSettingsLists();
+          return;
+        }
+        const saveBtn = e.target.closest('button[data-save-rename]');
+        if (saveBtn) {
+          const [kind, idxStr] = saveBtn.dataset.saveRename.split(':');
+          const i = Number(idxStr), arr = getListRef(kind);
+          const inp = sModal.querySelector(`input[data-rename-inp="${kind}:${idxStr}"]`);
+          const newVal = inp ? inp.value.trim() : '';
+          const oldVal = arr[i];
+          if (newVal && newVal !== oldVal) {
+            if (kind === 'ws') {
+              if (!store.workspaces[newVal]) {
+                store.workspaces[newVal] = store.workspaces[oldVal];
+                delete store.workspaces[oldVal];
+                arr[i] = newVal;
+                if (store.activeWorkspace === oldVal) store.activeWorkspace = newVal;
+                store.settingsUpdatedAt = nowISO();
+              } else {
+                toast('Workspace name already exists.');
+              }
+            } else if (kind === 'team') {
+              arr[i] = newVal;
+              ws.work.forEach(w => { if (Array.isArray(w.owners)) w.owners = w.owners.map(o => o === oldVal ? newVal : o); });
+            } else if (kind === 'status') {
+              arr[i] = newVal;
+              ws.work.forEach(w => { if (w.status === oldVal) w.status = newVal; });
+            } else {
+              arr[i] = newVal;
+            }
+            saveStore(); applyAppearance(); renderFormSelects(); renderWork();
+          }
+          editingListItem = null;
+          renderSettingsLists();
+          return;
+        }
+        const delBtn = e.target.closest('button[data-del-item]');
+        if (delBtn) {
+          const [kind, idxStr] = delBtn.dataset.delItem.split(':');
+          const i = Number(idxStr), arr = getListRef(kind);
+          if (kind === 'ws') {
+            if (arr.length <= 1) return;
+            const name = arr.splice(i, 1)[0];
+            delete store.workspaces[name];
+            if (store.activeWorkspace === name) { store.activeWorkspace = arr[0]; ws = store.workspaces[store.activeWorkspace]; }
+            store.settingsUpdatedAt = nowISO();
+          } else if (kind === 'preset') {
+            arr.splice(i, 1);
+          } else {
+            if (arr.length <= 1) return;
+            arr.splice(i, 1);
+          }
+          editingListItem = null;
+          saveStore(); applyAppearance(); renderFormSelects(); renderWork(); renderSettingsLists();
+        }
+      });
+
+      document.getElementById('btn-rem-close').addEventListener('click', () => { document.getElementById('rem-modal').classList.add('hidden'); });
+      document.getElementById('btn-rem-complete').addEventListener('click', () => {
+        const t = ws.work.find(x => x.id === activeRemId);
+        if (t) { t.status = 'Completed'; t.completedAt = nowISO(); t.updatedAt = nowISO(); saveStore(); renderWork(); }
+        document.getElementById('rem-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-rem-snooze').addEventListener('click', () => {
+        const t = ws.work.find(x => x.id === activeRemId);
+        if (t) {
+          const s = new Date(Date.now() + 15 * 60000);
+          t.reminderDate = s.toISOString().split('T')[0];
+          t.reminderTime = `${String(s.getHours()).padStart(2, '0')}:${String(s.getMinutes()).padStart(2, '0')}`;
+          t.reminderFired = false; t.updatedAt = nowISO();
+          saveStore(); renderWork(); toast('Snoozed 15m');
+        }
+        document.getElementById('rem-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-close-lightbox').addEventListener('click', () => {
+        document.getElementById('lightbox-modal').classList.add('hidden');
+      });
+
+      const notifPanel = document.getElementById('notif-panel');
+      document.getElementById('btn-notif-bell').addEventListener('click', e => {
+        e.stopPropagation();
+        notifPanel.classList.toggle('hidden');
+      });
+      document.getElementById('btn-notif-readall').addEventListener('click', () => {
+        (store.notifications || []).forEach(n => { n.read = true; });
+        saveStore(true);
+        renderNotifications();
+      });
+      document.getElementById('btn-notif-clear').addEventListener('click', () => {
+        store.notifications = [];
+        saveStore(true);
+        renderNotifications();
+      });
+      document.getElementById('notif-list').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-notif-id]');
+        if (!btn) return;
+        const n = (store.notifications || []).find(x => x.id === btn.dataset.notifId);
+        if (n) {
+          n.read = true;
+          saveStore(true);
+          renderNotifications();
+          if (n.taskId) {
+            notifPanel.classList.add('hidden');
+            openEditTaskModal(n.taskId);
+          }
+        }
+      });
+      document.addEventListener('click', e => {
+        if (!notifPanel.classList.contains('hidden') && !e.target.closest('#notif-panel') && !e.target.closest('#btn-notif-bell')) {
+          notifPanel.classList.add('hidden');
+        }
+      });
+
+      renderFormSelects();
+      renderWork();
+      renderCallsAndVisits();
+      renderNotifications();
+      updateSyncUI();
+      if (window.lucide) lucide.createIcons();
+
+      document.addEventListener('click', unlockAudio, { once: true });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDueReminders(); });
+      checkDueReminders();
+      setInterval(checkDueReminders, 5000);
+      setInterval(() => { if (store.syncUrl && navigator.onLine) runDeltaSync(true); }, 15000);
+      if (store.syncUrl && navigator.onLine) runDeltaSync(true);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
